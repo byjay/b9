@@ -1,0 +1,37 @@
+{
+  "id": "custom",
+  "name": "사용자 지정 웹 AI",
+  "url": "https://example.com/",
+  "newChatUrl": "https://example.com/",
+  "selectors": {
+    "input": "",
+    "send": "",
+    "stop": "",
+    "response": "",
+    "loginButton": ""
+  },
+  "newlineMode": "insertText",
+  "loginUrlPatterns": [
+    "/auth",
+    "/login",
+    "accounts.google.com",
+    "login.live.com"
+  ],
+  "rateLimitPatterns": [
+    "limit",
+    "한도",
+    "try again later",
+    "too many requests"
+  ],
+  "maxInputChars": 30000,
+  "stableMs": 2500,
+  "hardTimeoutMs": 300000,
+  "cooldownMs": 600000,
+  "defaultSkills": [
+    "qa",
+    "review",
+    "general"
+  ],
+  "calibratedAt": null,
+  "browserVersion": null
+}

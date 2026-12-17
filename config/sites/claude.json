@@ -1,0 +1,38 @@
+{
+  "id": "claude",
+  "name": "Claude",
+  "url": "https://claude.ai/new",
+  "newChatUrl": "https://claude.ai/new",
+  "selectors": {
+    "input": "",
+    "send": "",
+    "stop": "",
+    "response": "",
+    "loginButton": ""
+  },
+  "newlineMode": "insertText",
+  "loginUrlPatterns": [
+    "/auth",
+    "/login",
+    "accounts.google.com",
+    "login.live.com"
+  ],
+  "rateLimitPatterns": [
+    "limit",
+    "한도",
+    "try again later",
+    "too many requests"
+  ],
+  "maxInputChars": 30000,
+  "stableMs": 2500,
+  "hardTimeoutMs": 300000,
+  "cooldownMs": 600000,
+  "defaultSkills": [
+    "architecture",
+    "coding",
+    "review",
+    "writing"
+  ],
+  "calibratedAt": null,
+  "browserVersion": null
+}

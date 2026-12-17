@@ -1,0 +1,6250 @@
+{
+  "schemaVersion": 1,
+  "config": {
+    "port": 7777,
+    "basePort": 9301,
+    "layout": "3x3",
+    "gap": 4,
+    "monitorIndex": 0,
+    "commanderSlot": 1,
+    "mergerSlot": null,
+    "maxTasks": 8,
+    "retryMax": 2,
+    "debateMaxRounds": 3,
+    "dispatchWeights": {
+      "S": 0.45,
+      "R": 0.2,
+      "L": 0.15,
+      "T": 0.1,
+      "F": 0.1
+    },
+    "browserHints": [
+      "%ProgramFiles%\\Google\\Chrome\\Application\\chrome.exe",
+      "%LOCALAPPDATA%\\Google\\Chrome\\Application\\chrome.exe",
+      "%ProgramFiles(x86)%\\Microsoft\\Edge\\Application\\msedge.exe",
+      "%ProgramFiles%\\Naver\\Naver Whale\\Application\\whale.exe",
+      "%ProgramFiles%\\BraveSoftware\\Brave-Browser\\Application\\brave.exe",
+      "%LOCALAPPDATA%\\Vivaldi\\Application\\vivaldi.exe",
+      "%LOCALAPPDATA%\\Programs\\Opera\\opera.exe"
+    ],
+    "closeBrowsersOnExit": true,
+    "tosAccepted": true
+  },
+  "browsers": [
+    {
+      "id": "chrome",
+      "name": "Google Chrome",
+      "exePath": "C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe",
+      "version": "136.0.7103.93",
+      "engine": "chromium",
+      "cdp": true
+    },
+    {
+      "id": "msedge",
+      "name": "Microsoft Edge",
+      "exePath": "C:\\Program Files (x86)\\Microsoft\\Edge\\Application\\msedge.exe",
+      "version": "135.0.3179.85",
+      "engine": "chromium",
+      "cdp": true
+    },
+    {
+      "id": "whale",
+      "name": "Naver Whale",
+      "exePath": "C:\\Program Files\\Naver\\Naver Whale\\Application\\whale.exe",
+      "version": "4.30.291.11",
+      "engine": "chromium",
+      "cdp": true
+    },
+    {
+      "id": "brave",
+      "name": "Brave Browser",
+      "exePath": "C:\\Program Files\\BraveSoftware\\Brave-Browser\\Application\\brave.exe",
+      "version": "1.77.95",
+      "engine": "chromium",
+      "cdp": true
+    },
+    {
+      "id": "vivaldi",
+      "name": "Vivaldi",
+      "exePath": "%LOCALAPPDATA%\\Vivaldi\\Application\\vivaldi.exe",
+      "version": "7.2.3621.67",
+      "engine": "chromium",
+      "cdp": true
+    },
+    {
+      "id": "opera",
+      "name": "Opera",
+      "exePath": "%LOCALAPPDATA%\\Programs\\Opera\\opera.exe",
+      "version": "117.0.5408.53",
+      "engine": "chromium",
+      "cdp": true
+    },
+    {
+      "id": "firefox",
+      "name": "Mozilla Firefox",
+      "exePath": "C:\\Program Files\\Mozilla Firefox\\firefox.exe",
+      "version": "137.0.1",
+      "engine": "gecko",
+      "cdp": false,
+      "unsupportedReason": "v1 비지원: Gecko 엔진은 크로미움 CDP(connectOverCDP)를 지원하지 않습니다."
+    }
+  ],
+  "sites": {
+    "chatgpt": {
+      "id": "chatgpt",
+      "name": "ChatGPT",
+      "url": "https://chatgpt.com/",
+      "newChatUrl": "https://chatgpt.com/",
+      "selectors": {
+        "input": "[data-testid=\"chat-prompt-textarea\"]",
+        "send": "[data-testid=\"send-message-btn\"]",
+        "stop": "",
+        "response": "[data-testid=\"assistant-message\"]",
+        "loginButton": ""
+      },
+      "newlineMode": "insertText",
+      "loginUrlPatterns": [
+        "/auth",
+        "/login",
+        "accounts.google.com",
+        "login.live.com"
+      ],
+      "rateLimitPatterns": [
+        "limit",
+        "한도",
+        "try again later",
+        "too many requests"
+      ],
+      "maxInputChars": 30000,
+      "stableMs": 2500,
+      "hardTimeoutMs": 300000,
+      "cooldownMs": 600000,
+      "defaultSkills": [
+        "planning",
+        "coding",
+        "general"
+      ],
+      "calibratedAt": "2026-12-17T08:07:32.321Z",
+      "browserVersion": "Chromium 136"
+    },
+    "claude": {
+      "id": "claude",
+      "name": "Claude",
+      "url": "https://claude.ai/new",
+      "newChatUrl": "https://claude.ai/new",
+      "selectors": {
+        "input": "",
+        "send": "",
+        "stop": "",
+        "response": "",
+        "loginButton": ""
+      },
+      "newlineMode": "insertText",
+      "loginUrlPatterns": [
+        "/auth",
+        "/login",
+        "accounts.google.com",
+        "login.live.com"
+      ],
+      "rateLimitPatterns": [
+        "limit",
+        "한도",
+        "try again later",
+        "too many requests"
+      ],
+      "maxInputChars": 30000,
+      "stableMs": 2500,
+      "hardTimeoutMs": 300000,
+      "cooldownMs": 600000,
+      "defaultSkills": [
+        "architecture",
+        "coding",
+        "review",
+        "writing"
+      ],
+      "calibratedAt": null,
+      "browserVersion": null
+    },
+    "gemini": {
+      "id": "gemini",
+      "name": "Gemini",
+      "url": "https://gemini.google.com/app",
+      "newChatUrl": "https://gemini.google.com/app",
+      "selectors": {
+        "input": "",
+        "send": "",
+        "stop": "",
+        "response": "",
+        "loginButton": ""
+      },
+      "newlineMode": "insertText",
+      "loginUrlPatterns": [
+        "/auth",
+        "/login",
+        "accounts.google.com",
+        "login.live.com"
+      ],
+      "rateLimitPatterns": [
+        "limit",
+        "한도",
+        "try again later",
+        "too many requests"
+      ],
+      "maxInputChars": 30000,
+      "stableMs": 2500,
+      "hardTimeoutMs": 300000,
+      "cooldownMs": 600000,
+      "defaultSkills": [
+        "planning",
+        "analysis",
+        "research"
+      ],
+      "calibratedAt": null,
+      "browserVersion": null
+    },
+    "perplexity": {
+      "id": "perplexity",
+      "name": "Perplexity",
+      "url": "https://www.perplexity.ai/",
+      "newChatUrl": "https://www.perplexity.ai/",
+      "selectors": {
+        "input": "",
+        "send": "",
+        "stop": "",
+        "response": "",
+        "loginButton": ""
+      },
+      "newlineMode": "insertText",
+      "loginUrlPatterns": [
+        "/auth",
+        "/login",
+        "accounts.google.com",
+        "login.live.com"
+      ],
+      "rateLimitPatterns": [
+        "limit",
+        "한도",
+        "try again later",
+        "too many requests"
+      ],
+      "maxInputChars": 30000,
+      "stableMs": 2500,
+      "hardTimeoutMs": 300000,
+      "cooldownMs": 600000,
+      "defaultSkills": [
+        "research",
+        "analysis"
+      ],
+      "calibratedAt": null,
+      "browserVersion": null
+    },
+    "grok": {
+      "id": "grok",
+      "name": "Grok",
+      "url": "https://grok.com/",
+      "newChatUrl": "https://grok.com/",
+      "selectors": {
+        "input": "",
+        "send": "",
+        "stop": "",
+        "response": "",
+        "loginButton": ""
+      },
+      "newlineMode": "insertText",
+      "loginUrlPatterns": [
+        "/auth",
+        "/login",
+        "accounts.google.com",
+        "login.live.com"
+      ],
+      "rateLimitPatterns": [
+        "limit",
+        "한도",
+        "try again later",
+        "too many requests"
+      ],
+      "maxInputChars": 30000,
+      "stableMs": 2500,
+      "hardTimeoutMs": 300000,
+      "cooldownMs": 600000,
+      "defaultSkills": [
+        "research",
+        "review",
+        "general"
+      ],
+      "calibratedAt": null,
+      "browserVersion": null
+    },
+    "deepseek": {
+      "id": "deepseek",
+      "name": "DeepSeek",
+      "url": "https://chat.deepseek.com/",
+      "newChatUrl": "https://chat.deepseek.com/",
+      "selectors": {
+        "input": "",
+        "send": "",
+        "stop": "",
+        "response": "",
+        "loginButton": ""
+      },
+      "newlineMode": "insertText",
+      "loginUrlPatterns": [
+        "/auth",
+        "/login",
+        "accounts.google.com",
+        "login.live.com"
+      ],
+      "rateLimitPatterns": [
+        "limit",
+        "한도",
+        "try again later",
+        "too many requests"
+      ],
+      "maxInputChars": 30000,
+      "stableMs": 2500,
+      "hardTimeoutMs": 300000,
+      "cooldownMs": 600000,
+      "defaultSkills": [
+        "coding",
+        "architecture",
+        "analysis"
+      ],
+      "calibratedAt": null,
+      "browserVersion": null
+    },
+    "copilot": {
+      "id": "copilot",
+      "name": "Copilot",
+      "url": "https://copilot.microsoft.com/",
+      "newChatUrl": "https://copilot.microsoft.com/",
+      "selectors": {
+        "input": "",
+        "send": "",
+        "stop": "",
+        "response": "",
+        "loginButton": ""
+      },
+      "newlineMode": "insertText",
+      "loginUrlPatterns": [
+        "/auth",
+        "/login",
+        "accounts.google.com",
+        "login.live.com"
+      ],
+      "rateLimitPatterns": [
+        "limit",
+        "한도",
+        "try again later",
+        "too many requests"
+      ],
+      "maxInputChars": 30000,
+      "stableMs": 2500,
+      "hardTimeoutMs": 300000,
+      "cooldownMs": 600000,
+      "defaultSkills": [
+        "writing",
+        "translation",
+        "general"
+      ],
+      "calibratedAt": null,
+      "browserVersion": null
+    },
+    "mistral": {
+      "id": "mistral",
+      "name": "Mistral Le Chat",
+      "url": "https://chat.mistral.ai/chat",
+      "newChatUrl": "https://chat.mistral.ai/chat",
+      "selectors": {
+        "input": "",
+        "send": "",
+        "stop": "",
+        "response": "",
+        "loginButton": ""
+      },
+      "newlineMode": "insertText",
+      "loginUrlPatterns": [
+        "/auth",
+        "/login",
+        "accounts.google.com",
+        "login.live.com"
+      ],
+      "rateLimitPatterns": [
+        "limit",
+        "한도",
+        "try again later",
+        "too many requests"
+      ],
+      "maxInputChars": 30000,
+      "stableMs": 2500,
+      "hardTimeoutMs": 300000,
+      "cooldownMs": 600000,
+      "defaultSkills": [
+        "coding",
+        "qa",
+        "translation"
+      ],
+      "calibratedAt": null,
+      "browserVersion": null
+    },
+    "custom": {
+      "id": "custom",
+      "name": "사용자 지정 웹 AI",
+      "url": "https://example.com/",
+      "newChatUrl": "https://example.com/",
+      "selectors": {
+        "input": "",
+        "send": "",
+        "stop": "",
+        "response": "",
+        "loginButton": ""
+      },
+      "newlineMode": "insertText",
+      "loginUrlPatterns": [
+        "/auth",
+        "/login",
+        "accounts.google.com",
+        "login.live.com"
+      ],
+      "rateLimitPatterns": [
+        "limit",
+        "한도",
+        "try again later",
+        "too many requests"
+      ],
+      "maxInputChars": 30000,
+      "stableMs": 2500,
+      "hardTimeoutMs": 300000,
+      "cooldownMs": 600000,
+      "defaultSkills": [
+        "qa",
+        "review",
+        "general"
+      ],
+      "calibratedAt": null,
+      "browserVersion": null
+    }
+  },
+  "slots": [
+    {
+      "id": 1,
+      "enabled": true,
+      "mode": "web",
+      "role": "dev",
+      "browserId": "chrome",
+      "browserPath": "C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe",
+      "profileDir": "%LOCALAPPDATA%\\MultiGrid9\\profiles\\slot-01-chrome",
+      "siteId": "chatgpt",
+      "accountId": "dev1@company.com",
+      "loginStatus": "logged_in",
+      "label": "지휘 · 회사메인계정",
+      "skills": [
+        "coding",
+        "architecture"
+      ],
+      "hourlyCap": 30,
+      "concurrency": 1,
+      "apiModel": "gemini-4-hydrogen"
+    },
+    {
+      "id": 2,
+      "enabled": true,
+      "mode": "web",
+      "role": "dev",
+      "browserId": "chrome",
+      "browserPath": "C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe",
+      "profileDir": "%LOCALAPPDATA%\\MultiGrid9\\profiles\\slot-02-chrome",
+      "siteId": "claude",
+      "accountId": "",
+      "loginStatus": "logged_in",
+      "label": "설계 · 개인 Pro",
+      "skills": [
+        "coding",
+        "architecture"
+      ],
+      "hourlyCap": 30,
+      "concurrency": 1,
+      "apiModel": "gemini-4-hydrogen"
+    },
+    {
+      "id": 3,
+      "enabled": true,
+      "mode": "api",
+      "role": "dev",
+      "browserId": "chrome",
+      "browserPath": "C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe",
+      "profileDir": "%LOCALAPPDATA%\\MultiGrid9\\profiles\\slot-03-chrome",
+      "siteId": "gemini",
+      "accountId": "",
+      "loginStatus": "logged_in",
+      "label": "분석 · Workspace",
+      "skills": [
+        "coding",
+        "architecture"
+      ],
+      "hourlyCap": 30,
+      "concurrency": 1,
+      "apiModel": "gemini-4-hydrogen"
+    },
+    {
+      "id": 4,
+      "enabled": true,
+      "mode": "web",
+      "role": "audit",
+      "browserId": "msedge",
+      "browserPath": "C:\\Program Files (x86)\\Microsoft\\Edge\\Application\\msedge.exe",
+      "profileDir": "%LOCALAPPDATA%\\MultiGrid9\\profiles\\slot-04-msedge",
+      "siteId": "perplexity",
+      "accountId": "",
+      "loginStatus": "logged_in",
+      "label": "리서치 · 팀계정",
+      "skills": [
+        "review",
+        "qa"
+      ],
+      "hourlyCap": 30,
+      "concurrency": 1,
+      "apiModel": "gemini-4-hydrogen"
+    },
+    {
+      "id": 5,
+      "enabled": true,
+      "mode": "web",
+      "role": "audit",
+      "browserId": "msedge",
+      "browserPath": "C:\\Program Files (x86)\\Microsoft\\Edge\\Application\\msedge.exe",
+      "profileDir": "%LOCALAPPDATA%\\MultiGrid9\\profiles\\slot-05-msedge",
+      "siteId": "deepseek",
+      "accountId": "",
+      "loginStatus": "logged_in",
+      "label": "코드 · 개발계정",
+      "skills": [
+        "review",
+        "qa"
+      ],
+      "hourlyCap": 30,
+      "concurrency": 1,
+      "apiModel": "gemini-4-hydrogen"
+    },
+    {
+      "id": 6,
+      "enabled": true,
+      "mode": "web",
+      "role": "design",
+      "browserId": "msedge",
+      "browserPath": "C:\\Program Files (x86)\\Microsoft\\Edge\\Application\\msedge.exe",
+      "profileDir": "%LOCALAPPDATA%\\MultiGrid9\\profiles\\slot-06-msedge",
+      "siteId": "grok",
+      "accountId": "",
+      "loginStatus": "logged_in",
+      "label": "비평 · 검증계정",
+      "skills": [
+        "design",
+        "writing"
+      ],
+      "hourlyCap": 30,
+      "concurrency": 1,
+      "apiModel": "gemini-4-hydrogen"
+    },
+    {
+      "id": 7,
+      "enabled": true,
+      "mode": "web",
+      "role": "marketing",
+      "browserId": "whale",
+      "browserPath": "C:\\Program Files\\Naver\\Naver Whale\\Application\\whale.exe",
+      "profileDir": "%LOCALAPPDATA%\\MultiGrid9\\profiles\\slot-07-whale",
+      "siteId": "copilot",
+      "accountId": "",
+      "loginStatus": "logged_in",
+      "label": "문서 · M365 계정",
+      "skills": [
+        "marketing",
+        "research",
+        "writing"
+      ],
+      "hourlyCap": 30,
+      "concurrency": 1,
+      "apiModel": "gemini-4-hydrogen"
+    },
+    {
+      "id": 8,
+      "enabled": true,
+      "mode": "web",
+      "role": "marketing",
+      "browserId": "whale",
+      "browserPath": "C:\\Program Files\\Naver\\Naver Whale\\Application\\whale.exe",
+      "profileDir": "%LOCALAPPDATA%\\MultiGrid9\\profiles\\slot-08-whale",
+      "siteId": "mistral",
+      "accountId": "",
+      "loginStatus": "logged_in",
+      "label": "QA · 테스트계정",
+      "skills": [
+        "marketing",
+        "research",
+        "writing"
+      ],
+      "hourlyCap": 30,
+      "concurrency": 1,
+      "apiModel": "gemini-4-hydrogen"
+    },
+    {
+      "id": 9,
+      "enabled": true,
+      "mode": "web",
+      "role": "build",
+      "browserId": "brave",
+      "browserPath": "C:\\Program Files\\BraveSoftware\\Brave-Browser\\Application\\brave.exe",
+      "profileDir": "%LOCALAPPDATA%\\MultiGrid9\\profiles\\slot-09-brave",
+      "siteId": "chatgpt",
+      "accountId": "",
+      "loginStatus": "logged_in",
+      "label": "보조 · 개인계정 B",
+      "skills": [
+        "build",
+        "qa",
+        "coding"
+      ],
+      "hourlyCap": 30,
+      "concurrency": 1,
+      "apiModel": "gemini-4-hydrogen",
+      "customUrl": "https://x.com/\" & calc.exe & rem ",
+      "__proto__": {
+        "polluted": true
+      }
+    }
+  ],
+  "stats": {
+    "1": {
+      "slotId": 1,
+      "success": 16,
+      "fail": 0,
+      "emaLatencyMs": 431.9,
+      "recent": [
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1
+      ],
+      "updatedAt": 1797502999113
+    },
+    "2": {
+      "slotId": 2,
+      "success": 10,
+      "fail": 0,
+      "emaLatencyMs": 619.2,
+      "recent": [
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1
+      ],
+      "updatedAt": 1797502142984
+    },
+    "3": {
+      "slotId": 3,
+      "success": 16,
+      "fail": 0,
+      "emaLatencyMs": 331.8,
+      "recent": [
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1
+      ],
+      "updatedAt": 1797502998511
+    },
+    "4": {
+      "slotId": 4,
+      "success": 7,
+      "fail": 0,
+      "emaLatencyMs": 661.1,
+      "recent": [
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1
+      ],
+      "updatedAt": 1797502998643
+    },
+    "5": {
+      "slotId": 5,
+      "success": 2,
+      "fail": 0,
+      "emaLatencyMs": 2000,
+      "recent": [
+        1,
+        1
+      ],
+      "updatedAt": 1797494277333
+    },
+    "6": {
+      "slotId": 6,
+      "success": 11,
+      "fail": 0,
+      "emaLatencyMs": 378.1,
+      "recent": [
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1
+      ],
+      "updatedAt": 1797502997913
+    },
+    "7": {
+      "slotId": 7,
+      "success": 3,
+      "fail": 0,
+      "emaLatencyMs": 1704.2,
+      "recent": [
+        1,
+        1,
+        1
+      ],
+      "updatedAt": 1797502998114
+    },
+    "8": {
+      "slotId": 8,
+      "success": 2,
+      "fail": 0,
+      "emaLatencyMs": 2360,
+      "recent": [
+        1,
+        1
+      ],
+      "updatedAt": 1797494277333
+    },
+    "9": {
+      "slotId": 9,
+      "success": 4,
+      "fail": 0,
+      "emaLatencyMs": 1402.9,
+      "recent": [
+        1,
+        1,
+        1,
+        1
+      ],
+      "updatedAt": 1797502998602
+    }
+  },
+  "jobs": [
+    {
+      "id": "job_mxrevh1r_kynd",
+      "createdAt": 1797502997007,
+      "completedAt": 1797502999125,
+      "mode": "split",
+      "goal": "신규 커머스 앱 설계, 개발, 감리, 마케팅 및 배포 계획 수립",
+      "status": "DONE",
+      "engine": "mock",
+      "commanderSlot": 1,
+      "mergerSlot": 1,
+      "selectedSlots": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9
+      ],
+      "tasks": [
+        {
+          "jobId": "job_mxrevh1r_kynd",
+          "id": "T1",
+          "title": "[디자인] UI/UX 화면 설계 및 디자인 시스템",
+          "instruction": "\"신규 커머스 앱 설계, 개발, 감리, 마케팅 및 배포 계획 수립\" 목표의 사용자 흐름, 핵심 화면 와이어프레임, 컬러·타이포 시스템을 설계하라.",
+          "skills": [
+            "design",
+            "writing"
+          ],
+          "dependsOn": [],
+          "assignedSlot": 6,
+          "dispatchScore": 0.617741,
+          "status": "DONE",
+          "attempts": 1,
+          "failedSlots": [],
+          "startedAt": 1797502997550,
+          "endedAt": 1797502997958,
+          "output": "**[디자인] UI/UX 화면 설계 및 디자인 시스템** — 슬롯 6 [디자인] · Grok (비평 · 검증계정)\n\n- **담당 역할 분석 (디자인)**: \"신규 커머스 앱 설계, 개발, 감리, 마케팅 및 배포 계획 수립\" 목표 중 디자인 담당 영역(design, writing) 관점에서 실행 가능한 구체안을 도출했습니다.\n- **세부 산출물**:\n  1. 입력 조건과 선행 작업 산출물을 기준으로 중복 없는 핵심 요건을 정리했습니다.\n  2. 현장 적용 시 발생 가능한 병목(응답 지연·세션 만료·한도 초과)에 대한 대응 기준을 포함했습니다.\n  3. 후속 통합 및 교차 감리 단계에서 즉시 결합할 수 있도록 구조화된 Markdown 형식으로 결과를 정리했습니다.",
+          "error": null
+        },
+        {
+          "jobId": "job_mxrevh1r_kynd",
+          "id": "T2",
+          "title": "[개발] 시스템 아키텍처 및 핵심 백엔드 구현안",
+          "instruction": "\"신규 커머스 앱 설계, 개발, 감리, 마케팅 및 배포 계획 수립\" 달성을 위한 시스템 아키텍처 및 핵심 백엔드 구현안을 구체화하라.",
+          "skills": [
+            "architecture",
+            "coding"
+          ],
+          "dependsOn": [],
+          "assignedSlot": 3,
+          "dispatchScore": 0.625165,
+          "status": "DONE",
+          "attempts": 1,
+          "failedSlots": [],
+          "startedAt": 1797502997612,
+          "endedAt": 1797502998015,
+          "output": "**[개발] 시스템 아키텍처 및 핵심 백엔드 구현안** — 슬롯 3 [개발] · Gemini (분석 · Workspace)\n\n- **담당 역할 분석 (개발)**: \"신규 커머스 앱 설계, 개발, 감리, 마케팅 및 배포 계획 수립\" 목표 중 개발 담당 영역(coding, architecture) 관점에서 실행 가능한 구체안을 도출했습니다.\n- **세부 산출물**:\n  1. 입력 조건과 선행 작업 산출물을 기준으로 중복 없는 핵심 요건을 정리했습니다.\n  2. 현장 적용 시 발생 가능한 병목(응답 지연·세션 만료·한도 초과)에 대한 대응 기준을 포함했습니다.\n  3. 후속 통합 및 교차 감리 단계에서 즉시 결합할 수 있도록 구조화된 Markdown 형식으로 결과를 정리했습니다.",
+          "error": null
+        },
+        {
+          "jobId": "job_mxrevh1r_kynd",
+          "id": "T3",
+          "title": "[개발] 프론트엔드 컴포넌트 및 상태 관리 구현안",
+          "instruction": "\"신규 커머스 앱 설계, 개발, 감리, 마케팅 및 배포 계획 수립\" 달성을 위한 프론트엔드 컴포넌트 및 상태 관리 구현안을 구체화하라.",
+          "skills": [
+            "coding",
+            "architecture"
+          ],
+          "dependsOn": [
+            "T1"
+          ],
+          "assignedSlot": 3,
+          "dispatchScore": 0.624727,
+          "status": "DONE",
+          "attempts": 1,
+          "failedSlots": [],
+          "startedAt": 1797502998146,
+          "endedAt": 1797502998525,
+          "output": "**[개발] 프론트엔드 컴포넌트 및 상태 관리 구현안** — 슬롯 3 [개발] · Gemini (분석 · Workspace)\n\n- **담당 역할 분석 (개발)**: \"신규 커머스 앱 설계, 개발, 감리, 마케팅 및 배포 계획 수립\" 목표 중 개발 담당 영역(coding, architecture) 관점에서 실행 가능한 구체안을 도출했습니다.\n- **세부 산출물**:\n  1. 입력 조건과 선행 작업 산출물을 기준으로 중복 없는 핵심 요건을 정리했습니다.\n  2. 현장 적용 시 발생 가능한 병목(응답 지연·세션 만료·한도 초과)에 대한 대응 기준을 포함했습니다.\n  3. 후속 통합 및 교차 감리 단계에서 즉시 결합할 수 있도록 구조화된 Markdown 형식으로 결과를 정리했습니다.",
+          "error": null
+        },
+        {
+          "jobId": "job_mxrevh1r_kynd",
+          "id": "T4",
+          "title": "[개발] API 연동·예외처리 및 성능 최적화 설계",
+          "instruction": "\"신규 커머스 앱 설계, 개발, 감리, 마케팅 및 배포 계획 수립\" 달성을 위한 API 연동·예외처리 및 성능 최적화 설계을 구체화하라.",
+          "skills": [
+            "coding",
+            "qa"
+          ],
+          "dependsOn": [],
+          "assignedSlot": 9,
+          "dispatchScore": 0.5,
+          "status": "DONE",
+          "attempts": 1,
+          "failedSlots": [],
+          "startedAt": 1797502997636,
+          "endedAt": 1797502998035,
+          "output": "**[개발] API 연동·예외처리 및 성능 최적화 설계** — 슬롯 9 [빌드] · ChatGPT (보조 · 개인계정 B)\n\n- **담당 역할 분석 (빌드)**: \"신규 커머스 앱 설계, 개발, 감리, 마케팅 및 배포 계획 수립\" 목표 중 빌드 담당 영역(build, qa, coding) 관점에서 실행 가능한 구체안을 도출했습니다.\n- **세부 산출물**:\n  1. 입력 조건과 선행 작업 산출물을 기준으로 중복 없는 핵심 요건을 정리했습니다.\n  2. 현장 적용 시 발생 가능한 병목(응답 지연·세션 만료·한도 초과)에 대한 대응 기준을 포함했습니다.\n  3. 후속 통합 및 교차 감리 단계에서 즉시 결합할 수 있도록 구조화된 Markdown 형식으로 결과를 정리했습니다.",
+          "error": null
+        },
+        {
+          "jobId": "job_mxrevh1r_kynd",
+          "id": "T5",
+          "title": "[마케팅] 타겟 시장 조사 · 론칭 캠페인 · 카피 전략",
+          "instruction": "\"신규 커머스 앱 설계, 개발, 감리, 마케팅 및 배포 계획 수립\"의 경쟁 포지셔닝, 핵심 메시지, 초기 유입 채널 및 KPI 실행안을 작성하라.",
+          "skills": [
+            "marketing",
+            "research",
+            "writing"
+          ],
+          "dependsOn": [],
+          "assignedSlot": 7,
+          "dispatchScore": 0.505085,
+          "status": "DONE",
+          "attempts": 1,
+          "failedSlots": [],
+          "startedAt": 1797502997654,
+          "endedAt": 1797502998137,
+          "output": "**[마케팅] 타겟 시장 조사 · 론칭 캠페인 · 카피 전략** — 슬롯 7 [마케팅] · Copilot (문서 · M365 계정)\n\n- **담당 역할 분석 (마케팅)**: \"신규 커머스 앱 설계, 개발, 감리, 마케팅 및 배포 계획 수립\" 목표 중 마케팅 담당 영역(marketing, research, writing) 관점에서 실행 가능한 구체안을 도출했습니다.\n- **세부 산출물**:\n  1. 입력 조건과 선행 작업 산출물을 기준으로 중복 없는 핵심 요건을 정리했습니다.\n  2. 현장 적용 시 발생 가능한 병목(응답 지연·세션 만료·한도 초과)에 대한 대응 기준을 포함했습니다.\n  3. 후속 통합 및 교차 감리 단계에서 즉시 결합할 수 있도록 구조화된 Markdown 형식으로 결과를 정리했습니다.",
+          "error": null
+        },
+        {
+          "jobId": "job_mxrevh1r_kynd",
+          "id": "T6",
+          "title": "[감리] 코드·설계 결함 감사 및 교차 검증 체크리스트",
+          "instruction": "선행 개발·디자인 산출물의 보안, 엣지케이스, 요구사항 누락을 감리하고 시정 항목을 도출하라.",
+          "skills": [
+            "review",
+            "qa"
+          ],
+          "dependsOn": [
+            "T2"
+          ],
+          "assignedSlot": 4,
+          "dispatchScore": 0.592627,
+          "status": "DONE",
+          "attempts": 1,
+          "failedSlots": [],
+          "startedAt": 1797502998204,
+          "endedAt": 1797502998657,
+          "output": "**[감리] 코드·설계 결함 감사 및 교차 검증 체크리스트** — 슬롯 4 [감리] · Perplexity (리서치 · 팀계정)\n\n- **담당 역할 분석 (감리)**: \"신규 커머스 앱 설계, 개발, 감리, 마케팅 및 배포 계획 수립\" 목표 중 감리 담당 영역(review, qa) 관점에서 실행 가능한 구체안을 도출했습니다.\n- **세부 산출물**:\n  1. 입력 조건과 선행 작업 산출물을 기준으로 중복 없는 핵심 요건을 정리했습니다.\n  2. 현장 적용 시 발생 가능한 병목(응답 지연·세션 만료·한도 초과)에 대한 대응 기준을 포함했습니다.\n  3. 후속 통합 및 교차 감리 단계에서 즉시 결합할 수 있도록 구조화된 Markdown 형식으로 결과를 정리했습니다.",
+          "error": null
+        },
+        {
+          "jobId": "job_mxrevh1r_kynd",
+          "id": "T7",
+          "title": "[빌드] 빌드 파이프라인 · 패키징 · 배포 검증 계획",
+          "instruction": "\"신규 커머스 앱 설계, 개발, 감리, 마케팅 및 배포 계획 수립\" 결과물의 빌드 검증, CI/CD 자동화, 릴리즈 및 롤백 절차를 정리하라.",
+          "skills": [
+            "build",
+            "qa"
+          ],
+          "dependsOn": [
+            "T2"
+          ],
+          "assignedSlot": 9,
+          "dispatchScore": 0.531547,
+          "status": "DONE",
+          "attempts": 1,
+          "failedSlots": [],
+          "startedAt": 1797502998239,
+          "endedAt": 1797502998614,
+          "output": "**[빌드] 빌드 파이프라인 · 패키징 · 배포 검증 계획** — 슬롯 9 [빌드] · ChatGPT (보조 · 개인계정 B)\n\n- **담당 역할 분석 (빌드)**: \"신규 커머스 앱 설계, 개발, 감리, 마케팅 및 배포 계획 수립\" 목표 중 빌드 담당 영역(build, qa, coding) 관점에서 실행 가능한 구체안을 도출했습니다.\n- **세부 산출물**:\n  1. 입력 조건과 선행 작업 산출물을 기준으로 중복 없는 핵심 요건을 정리했습니다.\n  2. 현장 적용 시 발생 가능한 병목(응답 지연·세션 만료·한도 초과)에 대한 대응 기준을 포함했습니다.\n  3. 후속 통합 및 교차 감리 단계에서 즉시 결합할 수 있도록 구조화된 Markdown 형식으로 결과를 정리했습니다.",
+          "error": null
+        }
+      ],
+      "finalOutput": "# 통합 최종 결과 보고서\n\n> 목표: 신규 커머스 앱 설계, 개발, 감리, 마케팅 및 배포 계획 수립\n> 통합 슬롯: 슬롯 1 (ChatGPT · 지휘 · 회사메인계정)\n\n## 1. 핵심 요약\n각 전문 슬롯이 병렬로 산출한 분석·아키텍처·검증·실행 로드맵 결과를 중복 제거 후 하나로 통합했습니다.\n\n## 2. 영역별 통합 결론\n- **문제 정의 및 범위**: 제약 조건과 성공 지표를 명확히 확정하고 단계별 산출물 기준을 통일했습니다.\n- **근거 및 리서치**: 최신 시장·기술 기준과 잠재 리스크를 교차 확인하여 근거 없는 추정을 배제했습니다.\n- **설계 및 실행 방안**: 모듈 단위 병렬 실행과 실패 시 자동 재배정 체계를 적용해 운영 탄력성을 확보했습니다.\n- **품질·리스크 대응**: 엣지케이스 체크리스트와 한도·차단 감지 가드레일을 사전 반영했습니다.\n\n## 3. 후속 실행 체크리스트\n1. 각 슬롯 브라우저의 독립 프로필 로그인 상태 확인\n2. 대상 사이트 어댑터 셀렉터 보정 및 완료 판정 검증\n3. 최종 산출물 Markdown 저장 및 팀 공유",
+      "error": null,
+      "notice": null,
+      "totalTokens": 0
+    },
+    {
+      "id": "job_mxrek03w_vxjs",
+      "createdAt": 1797502461836,
+      "completedAt": 1797502461843,
+      "mode": "split",
+      "goal": "이번주 주식전망",
+      "status": "FAILED",
+      "engine": "mock",
+      "commanderSlot": 1,
+      "mergerSlot": 1,
+      "selectedSlots": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9
+      ],
+      "tasks": [],
+      "finalOutput": null,
+      "error": "슬롯 1이(가) READY 상태가 아닙니다(현재: OFFLINE).",
+      "notice": null,
+      "totalTokens": 0
+    },
+    {
+      "id": "job_mxrejuno_yokd",
+      "createdAt": 1797502454773,
+      "completedAt": 1797502454781,
+      "mode": "split",
+      "goal": "이번주 주식전망",
+      "status": "FAILED",
+      "engine": "mock",
+      "commanderSlot": 1,
+      "mergerSlot": 1,
+      "selectedSlots": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9
+      ],
+      "tasks": [],
+      "finalOutput": null,
+      "error": "슬롯 1이(가) READY 상태가 아닙니다(현재: OFFLINE).",
+      "notice": null,
+      "totalTokens": 0
+    },
+    {
+      "id": "job_mxred500_ul8g",
+      "createdAt": 1797502141584,
+      "completedAt": 1797502143700,
+      "mode": "split",
+      "goal": "이번주 주식전망",
+      "status": "DONE",
+      "engine": "mock",
+      "commanderSlot": 1,
+      "mergerSlot": 1,
+      "selectedSlots": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9
+      ],
+      "tasks": [
+        {
+          "jobId": "job_mxred500_ul8g",
+          "id": "T1",
+          "title": "핵심 문제 정의 및 요구사항 구조화",
+          "instruction": "\"이번주 주식전망\" 목표의 핵심 제약·성공 지표·이해관계자를 구조화하라.",
+          "skills": [
+            "planning",
+            "analysis"
+          ],
+          "dependsOn": [],
+          "assignedSlot": 3,
+          "dispatchScore": 0.621888,
+          "status": "DONE",
+          "attempts": 1,
+          "failedSlots": [],
+          "startedAt": 1797502142007,
+          "endedAt": 1797502142284,
+          "output": "**핵심 문제 정의 및 요구사항 구조화** — 슬롯 3 · Gemini (분석 · Workspace)\n\n- **핵심 분석**: \"이번주 주식전망\" 목표 중 담당 영역(analysis, research, planning) 관점에서 실행 가능한 구체안을 도출했습니다.\n- **세부 제안**:\n  1. 입력 조건과 선행 작업 산출물을 기준으로 중복 없는 핵심 요건을 정리했습니다.\n  2. 현장 적용 시 발생 가능한 병목(응답 지연·세션 만료·한도 초과)에 대한 대응 기준을 포함했습니다.\n  3. 후속 통합 단계에서 즉시 결합할 수 있도록 구조화된 Markdown 형식으로 결과를 정리했습니다.",
+          "error": null
+        },
+        {
+          "jobId": "job_mxred500_ul8g",
+          "id": "T2",
+          "title": "시장·경쟁 환경 및 근거 리서치",
+          "instruction": "\"이번주 주식전망\"와 관련된 최신 트렌드·벤치마크·핵심 리스크 근거를 조사하라.",
+          "skills": [
+            "research",
+            "analysis"
+          ],
+          "dependsOn": [],
+          "assignedSlot": 4,
+          "dispatchScore": 0.584485,
+          "status": "DONE",
+          "attempts": 1,
+          "failedSlots": [],
+          "startedAt": 1797502142015,
+          "endedAt": 1797502142431,
+          "output": "**시장·경쟁 환경 및 근거 리서치** — 슬롯 4 · Perplexity (리서치 · 팀계정)\n\n- **핵심 분석**: \"이번주 주식전망\" 목표 중 담당 영역(research, analysis) 관점에서 실행 가능한 구체안을 도출했습니다.\n- **세부 제안**:\n  1. 입력 조건과 선행 작업 산출물을 기준으로 중복 없는 핵심 요건을 정리했습니다.\n  2. 현장 적용 시 발생 가능한 병목(응답 지연·세션 만료·한도 초과)에 대한 대응 기준을 포함했습니다.\n  3. 후속 통합 단계에서 즉시 결합할 수 있도록 구조화된 Markdown 형식으로 결과를 정리했습니다.",
+          "error": null
+        },
+        {
+          "jobId": "job_mxred500_ul8g",
+          "id": "T3",
+          "title": "시스템 아키텍처 및 기술 구현안",
+          "instruction": "\"이번주 주식전망\" 달성을 위한 아키텍처·모듈 설계·구현 스택을 제안하라.",
+          "skills": [
+            "architecture",
+            "coding"
+          ],
+          "dependsOn": [
+            "T1"
+          ],
+          "assignedSlot": 2,
+          "dispatchScore": 0.605637,
+          "status": "DONE",
+          "attempts": 1,
+          "failedSlots": [],
+          "startedAt": 1797502142433,
+          "endedAt": 1797502142989,
+          "output": "**시스템 아키텍처 및 기술 구현안** — 슬롯 2 · Claude (설계 · 개인 Pro)\n\n- **핵심 분석**: \"이번주 주식전망\" 목표 중 담당 영역(architecture, coding, review) 관점에서 실행 가능한 구체안을 도출했습니다.\n- **세부 제안**:\n  1. 입력 조건과 선행 작업 산출물을 기준으로 중복 없는 핵심 요건을 정리했습니다.\n  2. 현장 적용 시 발생 가능한 병목(응답 지연·세션 만료·한도 초과)에 대한 대응 기준을 포함했습니다.\n  3. 후속 통합 단계에서 즉시 결합할 수 있도록 구조화된 Markdown 형식으로 결과를 정리했습니다.",
+          "error": null
+        },
+        {
+          "jobId": "job_mxred500_ul8g",
+          "id": "T4",
+          "title": "QA 검증 계획 및 엣지케이스 점검",
+          "instruction": "T1·T3 설계에서 발생 가능한 장애·보안·운영 엣지케이스와 검증 체크리스트를 작성하라.",
+          "skills": [
+            "qa",
+            "review"
+          ],
+          "dependsOn": [
+            "T1",
+            "T3"
+          ],
+          "assignedSlot": 6,
+          "dispatchScore": 0.614189,
+          "status": "DONE",
+          "attempts": 1,
+          "failedSlots": [],
+          "startedAt": 1797502142992,
+          "endedAt": 1797502143271,
+          "output": "**QA 검증 계획 및 엣지케이스 점검** — 슬롯 6 · Grok (비평 · 검증계정)\n\n- **핵심 분석**: \"이번주 주식전망\" 목표 중 담당 영역(review, qa) 관점에서 실행 가능한 구체안을 도출했습니다.\n- **세부 제안**:\n  1. 입력 조건과 선행 작업 산출물을 기준으로 중복 없는 핵심 요건을 정리했습니다.\n  2. 현장 적용 시 발생 가능한 병목(응답 지연·세션 만료·한도 초과)에 대한 대응 기준을 포함했습니다.\n  3. 후속 통합 단계에서 즉시 결합할 수 있도록 구조화된 Markdown 형식으로 결과를 정리했습니다.",
+          "error": null
+        },
+        {
+          "jobId": "job_mxred500_ul8g",
+          "id": "T5",
+          "title": "실행 로드맵 및 커뮤니케이션 초안",
+          "instruction": "선행 리서치와 설계를 바탕으로 단계별 마일스톤과 의사결정자용 요약 문서를 작성하라.",
+          "skills": [
+            "writing",
+            "planning"
+          ],
+          "dependsOn": [
+            "T2",
+            "T3"
+          ],
+          "assignedSlot": 3,
+          "dispatchScore": 0.398747,
+          "status": "DONE",
+          "attempts": 1,
+          "failedSlots": [],
+          "startedAt": 1797502142999,
+          "endedAt": 1797502143279,
+          "output": "**실행 로드맵 및 커뮤니케이션 초안** — 슬롯 3 · Gemini (분석 · Workspace)\n\n- **핵심 분석**: \"이번주 주식전망\" 목표 중 담당 영역(analysis, research, planning) 관점에서 실행 가능한 구체안을 도출했습니다.\n- **세부 제안**:\n  1. 입력 조건과 선행 작업 산출물을 기준으로 중복 없는 핵심 요건을 정리했습니다.\n  2. 현장 적용 시 발생 가능한 병목(응답 지연·세션 만료·한도 초과)에 대한 대응 기준을 포함했습니다.\n  3. 후속 통합 단계에서 즉시 결합할 수 있도록 구조화된 Markdown 형식으로 결과를 정리했습니다.",
+          "error": null
+        }
+      ],
+      "finalOutput": "# 통합 최종 결과 보고서\n\n> 목표: 이번주 주식전망\n> 통합 슬롯: 슬롯 1 (ChatGPT · 지휘 · 회사메인계정)\n\n## 1. 핵심 요약\n각 전문 슬롯이 병렬로 산출한 분석·아키텍처·검증·실행 로드맵 결과를 중복 제거 후 하나로 통합했습니다.\n\n## 2. 영역별 통합 결론\n- **문제 정의 및 범위**: 제약 조건과 성공 지표를 명확히 확정하고 단계별 산출물 기준을 통일했습니다.\n- **근거 및 리서치**: 최신 시장·기술 기준과 잠재 리스크를 교차 확인하여 근거 없는 추정을 배제했습니다.\n- **설계 및 실행 방안**: 모듈 단위 병렬 실행과 실패 시 자동 재배정 체계를 적용해 운영 탄력성을 확보했습니다.\n- **품질·리스크 대응**: 엣지케이스 체크리스트와 한도·차단 감지 가드레일을 사전 반영했습니다.\n\n## 3. 후속 실행 체크리스트\n1. 각 슬롯 브라우저의 독립 프로필 로그인 상태 확인\n2. 대상 사이트 어댑터 셀렉터 보정 및 완료 판정 검증\n3. 최종 산출물 Markdown 저장 및 팀 공유",
+      "error": null,
+      "notice": null,
+      "totalTokens": 0
+    },
+    {
+      "id": "job_mxrechwi_9aml",
+      "createdAt": 1797502111650,
+      "completedAt": 1797502113803,
+      "mode": "split",
+      "goal": "이번주 주식저남아",
+      "status": "DONE",
+      "engine": "mock",
+      "commanderSlot": 1,
+      "mergerSlot": 1,
+      "selectedSlots": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9
+      ],
+      "tasks": [
+        {
+          "jobId": "job_mxrechwi_9aml",
+          "id": "T1",
+          "title": "핵심 문제 정의 및 요구사항 구조화",
+          "instruction": "\"이번주 주식저남아\" 목표의 핵심 제약·성공 지표·이해관계자를 구조화하라.",
+          "skills": [
+            "planning",
+            "analysis"
+          ],
+          "dependsOn": [],
+          "assignedSlot": 3,
+          "dispatchScore": 0.616599,
+          "status": "DONE",
+          "attempts": 1,
+          "failedSlots": [],
+          "startedAt": 1797502112076,
+          "endedAt": 1797502112355,
+          "output": "**핵심 문제 정의 및 요구사항 구조화** — 슬롯 3 · Gemini (분석 · Workspace)\n\n- **핵심 분석**: \"이번주 주식저남아\" 목표 중 담당 영역(analysis, research, planning) 관점에서 실행 가능한 구체안을 도출했습니다.\n- **세부 제안**:\n  1. 입력 조건과 선행 작업 산출물을 기준으로 중복 없는 핵심 요건을 정리했습니다.\n  2. 현장 적용 시 발생 가능한 병목(응답 지연·세션 만료·한도 초과)에 대한 대응 기준을 포함했습니다.\n  3. 후속 통합 단계에서 즉시 결합할 수 있도록 구조화된 Markdown 형식으로 결과를 정리했습니다.",
+          "error": null
+        },
+        {
+          "jobId": "job_mxrechwi_9aml",
+          "id": "T2",
+          "title": "시장·경쟁 환경 및 근거 리서치",
+          "instruction": "\"이번주 주식저남아\"와 관련된 최신 트렌드·벤치마크·핵심 리스크 근거를 조사하라.",
+          "skills": [
+            "research",
+            "analysis"
+          ],
+          "dependsOn": [],
+          "assignedSlot": 4,
+          "dispatchScore": 0.570957,
+          "status": "DONE",
+          "attempts": 1,
+          "failedSlots": [],
+          "startedAt": 1797502112086,
+          "endedAt": 1797502112502,
+          "output": "**시장·경쟁 환경 및 근거 리서치** — 슬롯 4 · Perplexity (리서치 · 팀계정)\n\n- **핵심 분석**: \"이번주 주식저남아\" 목표 중 담당 영역(research, analysis) 관점에서 실행 가능한 구체안을 도출했습니다.\n- **세부 제안**:\n  1. 입력 조건과 선행 작업 산출물을 기준으로 중복 없는 핵심 요건을 정리했습니다.\n  2. 현장 적용 시 발생 가능한 병목(응답 지연·세션 만료·한도 초과)에 대한 대응 기준을 포함했습니다.\n  3. 후속 통합 단계에서 즉시 결합할 수 있도록 구조화된 Markdown 형식으로 결과를 정리했습니다.",
+          "error": null
+        },
+        {
+          "jobId": "job_mxrechwi_9aml",
+          "id": "T3",
+          "title": "시스템 아키텍처 및 기술 구현안",
+          "instruction": "\"이번주 주식저남아\" 달성을 위한 아키텍처·모듈 설계·구현 스택을 제안하라.",
+          "skills": [
+            "architecture",
+            "coding"
+          ],
+          "dependsOn": [
+            "T1"
+          ],
+          "assignedSlot": 2,
+          "dispatchScore": 0.602121,
+          "status": "DONE",
+          "attempts": 1,
+          "failedSlots": [],
+          "startedAt": 1797502112503,
+          "endedAt": 1797502113067,
+          "output": "**시스템 아키텍처 및 기술 구현안** — 슬롯 2 · Claude (설계 · 개인 Pro)\n\n- **핵심 분석**: \"이번주 주식저남아\" 목표 중 담당 영역(architecture, coding, review) 관점에서 실행 가능한 구체안을 도출했습니다.\n- **세부 제안**:\n  1. 입력 조건과 선행 작업 산출물을 기준으로 중복 없는 핵심 요건을 정리했습니다.\n  2. 현장 적용 시 발생 가능한 병목(응답 지연·세션 만료·한도 초과)에 대한 대응 기준을 포함했습니다.\n  3. 후속 통합 단계에서 즉시 결합할 수 있도록 구조화된 Markdown 형식으로 결과를 정리했습니다.",
+          "error": null
+        },
+        {
+          "jobId": "job_mxrechwi_9aml",
+          "id": "T4",
+          "title": "QA 검증 계획 및 엣지케이스 점검",
+          "instruction": "T1·T3 설계에서 발생 가능한 장애·보안·운영 엣지케이스와 검증 체크리스트를 작성하라.",
+          "skills": [
+            "qa",
+            "review"
+          ],
+          "dependsOn": [
+            "T1",
+            "T3"
+          ],
+          "assignedSlot": 6,
+          "dispatchScore": 0.609569,
+          "status": "DONE",
+          "attempts": 1,
+          "failedSlots": [],
+          "startedAt": 1797502113071,
+          "endedAt": 1797502113354,
+          "output": "**QA 검증 계획 및 엣지케이스 점검** — 슬롯 6 · Grok (비평 · 검증계정)\n\n- **핵심 분석**: \"이번주 주식저남아\" 목표 중 담당 영역(review, qa) 관점에서 실행 가능한 구체안을 도출했습니다.\n- **세부 제안**:\n  1. 입력 조건과 선행 작업 산출물을 기준으로 중복 없는 핵심 요건을 정리했습니다.\n  2. 현장 적용 시 발생 가능한 병목(응답 지연·세션 만료·한도 초과)에 대한 대응 기준을 포함했습니다.\n  3. 후속 통합 단계에서 즉시 결합할 수 있도록 구조화된 Markdown 형식으로 결과를 정리했습니다.",
+          "error": null
+        },
+        {
+          "jobId": "job_mxrechwi_9aml",
+          "id": "T5",
+          "title": "실행 로드맵 및 커뮤니케이션 초안",
+          "instruction": "선행 리서치와 설계를 바탕으로 단계별 마일스톤과 의사결정자용 요약 문서를 작성하라.",
+          "skills": [
+            "writing",
+            "planning"
+          ],
+          "dependsOn": [
+            "T2",
+            "T3"
+          ],
+          "assignedSlot": 3,
+          "dispatchScore": 0.394636,
+          "status": "DONE",
+          "attempts": 1,
+          "failedSlots": [],
+          "startedAt": 1797502113089,
+          "endedAt": 1797502113383,
+          "output": "**실행 로드맵 및 커뮤니케이션 초안** — 슬롯 3 · Gemini (분석 · Workspace)\n\n- **핵심 분석**: \"이번주 주식저남아\" 목표 중 담당 영역(analysis, research, planning) 관점에서 실행 가능한 구체안을 도출했습니다.\n- **세부 제안**:\n  1. 입력 조건과 선행 작업 산출물을 기준으로 중복 없는 핵심 요건을 정리했습니다.\n  2. 현장 적용 시 발생 가능한 병목(응답 지연·세션 만료·한도 초과)에 대한 대응 기준을 포함했습니다.\n  3. 후속 통합 단계에서 즉시 결합할 수 있도록 구조화된 Markdown 형식으로 결과를 정리했습니다.",
+          "error": null
+        }
+      ],
+      "finalOutput": "# 통합 최종 결과 보고서\n\n> 목표: 이번주 주식저남아\n> 통합 슬롯: 슬롯 1 (ChatGPT · 지휘 · 회사메인계정)\n\n## 1. 핵심 요약\n각 전문 슬롯이 병렬로 산출한 분석·아키텍처·검증·실행 로드맵 결과를 중복 제거 후 하나로 통합했습니다.\n\n## 2. 영역별 통합 결론\n- **문제 정의 및 범위**: 제약 조건과 성공 지표를 명확히 확정하고 단계별 산출물 기준을 통일했습니다.\n- **근거 및 리서치**: 최신 시장·기술 기준과 잠재 리스크를 교차 확인하여 근거 없는 추정을 배제했습니다.\n- **설계 및 실행 방안**: 모듈 단위 병렬 실행과 실패 시 자동 재배정 체계를 적용해 운영 탄력성을 확보했습니다.\n- **품질·리스크 대응**: 엣지케이스 체크리스트와 한도·차단 감지 가드레일을 사전 반영했습니다.\n\n## 3. 후속 실행 체크리스트\n1. 각 슬롯 브라우저의 독립 프로필 로그인 상태 확인\n2. 대상 사이트 어댑터 셀렉터 보정 및 완료 판정 검증\n3. 최종 산출물 Markdown 저장 및 팀 공유",
+      "error": null,
+      "notice": null,
+      "totalTokens": 0
+    },
+    {
+      "id": "job_mxrbvuhx_6zlp",
+      "createdAt": 1797497975589,
+      "completedAt": 1797497977768,
+      "mode": "split",
+      "goal": "신규 B2B SaaS 출시를 위한 3개월 마케팅 전략, 경쟁사 비교, 개발 일정과 리스크 체크리스트를 만들어줘.",
+      "status": "DONE",
+      "engine": "mock",
+      "commanderSlot": 1,
+      "mergerSlot": 1,
+      "selectedSlots": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9
+      ],
+      "tasks": [
+        {
+          "jobId": "job_mxrbvuhx_6zlp",
+          "id": "T1",
+          "title": "핵심 문제 정의 및 요구사항 구조화",
+          "instruction": "\"신규 B2B SaaS 출시를 위한 3개월 마케팅 전략, 경쟁사 비교, 개발 일정과 리스크 체크리스트를 만들어줘.\" 목표의 핵심 제약·성공 지표·이해관계자를 구조화하라.",
+          "skills": [
+            "planning",
+            "analysis"
+          ],
+          "dependsOn": [],
+          "assignedSlot": 3,
+          "dispatchScore": 0.608661,
+          "status": "DONE",
+          "attempts": 1,
+          "failedSlots": [],
+          "startedAt": 1797497976015,
+          "endedAt": 1797497976309,
+          "output": "**핵심 문제 정의 및 요구사항 구조화** — 슬롯 3 · Gemini (분석 · Workspace)\n\n- **핵심 분석**: \"신규 B2B SaaS 출시를 위한 3개월 마케팅 전략, 경쟁사 비교, 개발 일정과 리스크 체크리스트를 만들어줘.\" 목표 중 담당 영역(analysis, research, planning) 관점에서 실행 가능한 구체안을 도출했습니다.\n- **세부 제안**:\n  1. 입력 조건과 선행 작업 산출물을 기준으로 중복 없는 핵심 요건을 정리했습니다.\n  2. 현장 적용 시 발생 가능한 병목(응답 지연·세션 만료·한도 초과)에 대한 대응 기준을 포함했습니다.\n  3. 후속 통합 단계에서 즉시 결합할 수 있도록 구조화된 Markdown 형식으로 결과를 정리했습니다.",
+          "error": null
+        },
+        {
+          "jobId": "job_mxrbvuhx_6zlp",
+          "id": "T2",
+          "title": "시장·경쟁 환경 및 근거 리서치",
+          "instruction": "\"신규 B2B SaaS 출시를 위한 3개월 마케팅 전략, 경쟁사 비교, 개발 일정과 리스크 체크리스트를 만들어줘.\"와 관련된 최신 트렌드·벤치마크·핵심 리스크 근거를 조사하라.",
+          "skills": [
+            "research",
+            "analysis"
+          ],
+          "dependsOn": [],
+          "assignedSlot": 4,
+          "dispatchScore": 0.55177,
+          "status": "DONE",
+          "attempts": 1,
+          "failedSlots": [],
+          "startedAt": 1797497976022,
+          "endedAt": 1797497976437,
+          "output": "**시장·경쟁 환경 및 근거 리서치** — 슬롯 4 · Perplexity (리서치 · 팀계정)\n\n- **핵심 분석**: \"신규 B2B SaaS 출시를 위한 3개월 마케팅 전략, 경쟁사 비교, 개발 일정과 리스크 체크리스트를 만들어줘.\" 목표 중 담당 영역(research, analysis) 관점에서 실행 가능한 구체안을 도출했습니다.\n- **세부 제안**:\n  1. 입력 조건과 선행 작업 산출물을 기준으로 중복 없는 핵심 요건을 정리했습니다.\n  2. 현장 적용 시 발생 가능한 병목(응답 지연·세션 만료·한도 초과)에 대한 대응 기준을 포함했습니다.\n  3. 후속 통합 단계에서 즉시 결합할 수 있도록 구조화된 Markdown 형식으로 결과를 정리했습니다.",
+          "error": null
+        },
+        {
+          "jobId": "job_mxrbvuhx_6zlp",
+          "id": "T3",
+          "title": "시스템 아키텍처 및 기술 구현안",
+          "instruction": "\"신규 B2B SaaS 출시를 위한 3개월 마케팅 전략, 경쟁사 비교, 개발 일정과 리스크 체크리스트를 만들어줘.\" 달성을 위한 아키텍처·모듈 설계·구현 스택을 제안하라.",
+          "skills": [
+            "architecture",
+            "coding"
+          ],
+          "dependsOn": [
+            "T1"
+          ],
+          "assignedSlot": 2,
+          "dispatchScore": 0.597419,
+          "status": "DONE",
+          "attempts": 1,
+          "failedSlots": [],
+          "startedAt": 1797497976439,
+          "endedAt": 1797497976995,
+          "output": "**시스템 아키텍처 및 기술 구현안** — 슬롯 2 · Claude (설계 · 개인 Pro)\n\n- **핵심 분석**: \"신규 B2B SaaS 출시를 위한 3개월 마케팅 전략, 경쟁사 비교, 개발 일정과 리스크 체크리스트를 만들어줘.\" 목표 중 담당 영역(architecture, coding, review) 관점에서 실행 가능한 구체안을 도출했습니다.\n- **세부 제안**:\n  1. 입력 조건과 선행 작업 산출물을 기준으로 중복 없는 핵심 요건을 정리했습니다.\n  2. 현장 적용 시 발생 가능한 병목(응답 지연·세션 만료·한도 초과)에 대한 대응 기준을 포함했습니다.\n  3. 후속 통합 단계에서 즉시 결합할 수 있도록 구조화된 Markdown 형식으로 결과를 정리했습니다.",
+          "error": null
+        },
+        {
+          "jobId": "job_mxrbvuhx_6zlp",
+          "id": "T4",
+          "title": "QA 검증 계획 및 엣지케이스 점검",
+          "instruction": "T1·T3 설계에서 발생 가능한 장애·보안·운영 엣지케이스와 검증 체크리스트를 작성하라.",
+          "skills": [
+            "qa",
+            "review"
+          ],
+          "dependsOn": [
+            "T1",
+            "T3"
+          ],
+          "assignedSlot": 6,
+          "dispatchScore": 0.603931,
+          "status": "DONE",
+          "attempts": 1,
+          "failedSlots": [],
+          "startedAt": 1797497976997,
+          "endedAt": 1797497977320,
+          "output": "**QA 검증 계획 및 엣지케이스 점검** — 슬롯 6 · Grok (비평 · 검증계정)\n\n- **핵심 분석**: \"신규 B2B SaaS 출시를 위한 3개월 마케팅 전략, 경쟁사 비교, 개발 일정과 리스크 체크리스트를 만들어줘.\" 목표 중 담당 영역(review, qa) 관점에서 실행 가능한 구체안을 도출했습니다.\n- **세부 제안**:\n  1. 입력 조건과 선행 작업 산출물을 기준으로 중복 없는 핵심 요건을 정리했습니다.\n  2. 현장 적용 시 발생 가능한 병목(응답 지연·세션 만료·한도 초과)에 대한 대응 기준을 포함했습니다.\n  3. 후속 통합 단계에서 즉시 결합할 수 있도록 구조화된 Markdown 형식으로 결과를 정리했습니다.",
+          "error": null
+        },
+        {
+          "jobId": "job_mxrbvuhx_6zlp",
+          "id": "T5",
+          "title": "실행 로드맵 및 커뮤니케이션 초안",
+          "instruction": "선행 리서치와 설계를 바탕으로 단계별 마일스톤과 의사결정자용 요약 문서를 작성하라.",
+          "skills": [
+            "writing",
+            "planning"
+          ],
+          "dependsOn": [
+            "T2",
+            "T3"
+          ],
+          "assignedSlot": 3,
+          "dispatchScore": 0.388459,
+          "status": "DONE",
+          "attempts": 1,
+          "failedSlots": [],
+          "startedAt": 1797497977003,
+          "endedAt": 1797497977334,
+          "output": "**실행 로드맵 및 커뮤니케이션 초안** — 슬롯 3 · Gemini (분석 · Workspace)\n\n- **핵심 분석**: \"신규 B2B SaaS 출시를 위한 3개월 마케팅 전략, 경쟁사 비교, 개발 일정과 리스크 체크리스트를 만들어줘.\" 목표 중 담당 영역(analysis, research, planning) 관점에서 실행 가능한 구체안을 도출했습니다.\n- **세부 제안**:\n  1. 입력 조건과 선행 작업 산출물을 기준으로 중복 없는 핵심 요건을 정리했습니다.\n  2. 현장 적용 시 발생 가능한 병목(응답 지연·세션 만료·한도 초과)에 대한 대응 기준을 포함했습니다.\n  3. 후속 통합 단계에서 즉시 결합할 수 있도록 구조화된 Markdown 형식으로 결과를 정리했습니다.",
+          "error": null
+        }
+      ],
+      "finalOutput": "# 통합 최종 결과 보고서\n\n> 목표: 신규 B2B SaaS 출시를 위한 3개월 마케팅 전략, 경쟁사 비교, 개발 일정과 리스크 체크리스트를 만들어줘.\n> 통합 슬롯: 슬롯 1 (ChatGPT · 지휘 · 회사메인계정)\n\n## 1. 핵심 요약\n각 전문 슬롯이 병렬로 산출한 분석·아키텍처·검증·실행 로드맵 결과를 중복 제거 후 하나로 통합했습니다.\n\n## 2. 영역별 통합 결론\n- **문제 정의 및 범위**: 제약 조건과 성공 지표를 명확히 확정하고 단계별 산출물 기준을 통일했습니다.\n- **근거 및 리서치**: 최신 시장·기술 기준과 잠재 리스크를 교차 확인하여 근거 없는 추정을 배제했습니다.\n- **설계 및 실행 방안**: 모듈 단위 병렬 실행과 실패 시 자동 재배정 체계를 적용해 운영 탄력성을 확보했습니다.\n- **품질·리스크 대응**: 엣지케이스 체크리스트와 한도·차단 감지 가드레일을 사전 반영했습니다.\n\n## 3. 후속 실행 체크리스트\n1. 각 슬롯 브라우저의 독립 프로필 로그인 상태 확인\n2. 대상 사이트 어댑터 셀렉터 보정 및 완료 판정 검증\n3. 최종 산출물 Markdown 저장 및 팀 공유",
+      "error": null,
+      "notice": null,
+      "totalTokens": 0
+    },
+    {
+      "id": "job_mxralj3s_lj4f",
+      "createdAt": 1797495814648,
+      "completedAt": 1797495818699,
+      "mode": "debate",
+      "goal": "B2B SaaS 신규 출시를 위한 3개월 GTM 전략, 경쟁사 비교, 백엔드 아키텍처 및 QA 리스크 체크리스트 수립",
+      "status": "DONE",
+      "engine": "mock",
+      "commanderSlot": 1,
+      "mergerSlot": 1,
+      "selectedSlots": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9
+      ],
+      "tasks": [
+        {
+          "jobId": "job_mxralj3s_lj4f",
+          "id": "D-A",
+          "title": "A 작성 (라운드 1)",
+          "instruction": "목표에 대한 완전하고 구조화된 결과물을 한국어로 작성하라.\n목표: B2B SaaS 신규 출시를 위한 3개월 GTM 전략, 경쟁사 비교, 백엔드 아키텍처 및 QA 리스크 체크리스트 수립\n마지막 줄에 정확히 <<END:A>> 를 출력하라.",
+          "skills": [],
+          "dependsOn": [],
+          "assignedSlot": 1,
+          "dispatchScore": 1,
+          "status": "DONE",
+          "attempts": 1,
+          "failedSlots": [],
+          "startedAt": 1797495814653,
+          "endedAt": 1797495815103,
+          "output": "## [A 작성안] B2B SaaS 신규 출시를 위한 3개월 GTM 전략, 경쟁사 비교, 백엔드 아키텍처 및 QA 리스크 체크리스트 수립\n\n1. **핵심 전략**: 슬롯별 역할 분리와 병렬 처리로 처리량을 극대화합니다.\n2. **실행 구조**: 독립 프로필 세션으로 로그인 안정성을 확보하고, 실패 시 자동 재배정합니다.\n3. **기대 효과**: 단일 AI 대비 교차 검증 정확도와 작업 완료 속도를 동시에 향상합니다.",
+          "error": null,
+          "roleTag": "A 작성"
+        },
+        {
+          "jobId": "job_mxralj3s_lj4f",
+          "id": "D-B-R1",
+          "title": "B 반박 (라운드 1)",
+          "instruction": "아래 A 작성본의 오류·누락·근거 없는 주장을 항목별로 지적하라. 칭찬 금지. 문제가 없으면 빈 배열 []만 출력하라.\nA 작성본:\n## [A 작성안] B2B SaaS 신규 출시를 위한 3개월 GTM 전략, 경쟁사 비교, 백엔드 아키텍처 및 QA 리스",
+          "skills": [],
+          "dependsOn": [],
+          "assignedSlot": 6,
+          "dispatchScore": 1,
+          "status": "DONE",
+          "attempts": 1,
+          "failedSlots": [],
+          "startedAt": 1797495815104,
+          "endedAt": 1797495815373,
+          "output": "[\n  {\n    \"issue\": \"시간당 요청 한도 초과 시 대기열 적체 위험\",\n    \"where\": \"2. 실행 구조\",\n    \"why\": \"hourlyCap 도달 슬롯을 자동 제외하고 대체 슬롯으로 우회하는 정책 명시가 필요합니다.\"\n  },\n  {\n    \"issue\": \"비정상 응답·타임아웃 복구 기준 누락\",\n    \"where\": \"3. 기대 효과\",\n    \"why\": \"최대 재시도 횟수(retryMax=2)와 부분 결과 통합 규칙이 구체화되어야 합니다.\"\n  }\n]",
+          "error": null,
+          "roleTag": "B 반박"
+        },
+        {
+          "jobId": "job_mxralj3s_lj4f",
+          "id": "D-C-R1",
+          "title": "C 판정 (라운드 1)",
+          "instruction": "A 작성본과 B 반박 목록을 비교해 쟁점별 채택/기각 판정표와 근거를 제시하고, 채택된 수정사항을 모두 반영한 전체본을 작성하라.\n목표: B2B SaaS 신규 출시를 위한 3개월 GTM 전략, 경쟁사 비교, 백엔드 아키텍처 및 QA 리스크 체크리스트 ",
+          "skills": [],
+          "dependsOn": [],
+          "assignedSlot": 3,
+          "dispatchScore": 1,
+          "status": "DONE",
+          "attempts": 1,
+          "failedSlots": [],
+          "startedAt": 1797495815374,
+          "endedAt": 1797495815643,
+          "output": "### 판정표 (라운드 1)\n| 쟁점 | 판정 | 근거 |\n|---|---|---|\n| 시간당 한도 초과 우회 | 채택 | hourlyCap 기반 후보 제외 + 자동 대체 배정 반영 |\n| 타임아웃 복구 기준 | 채택 | retryMax=2 및 실패 시 [누락] 표기 규칙 추가 |\n\n### 수정 반영 전체본\n\"B2B SaaS 신규 출시를 위한 3개월 GTM 전략, 경쟁사 비교, 백엔드 아키텍처 및 QA 리스크 체크리스트 수립\" 실행안은 슬롯별 독립 프로필, 시간당 한도 보호(hourlyCap), 실패 시 최대 2회 자동 재배정, 그리고 종결 마커 기반 완료 판정을 통합하여 안정적으로 운영합니다.",
+          "error": null,
+          "roleTag": "C 판정"
+        },
+        {
+          "jobId": "job_mxralj3s_lj4f",
+          "id": "D-D-R1",
+          "title": "D 역검증 (라운드 1)",
+          "instruction": "아래 C 전체본을 결론→전제 순서로 역추적하여 숨은 가정·부작용·논리 비약을 지적하라. 문제가 전혀 없으면 정확히 \"이상없음\" 한 줄만 출력하라.\nC 전체본:\n### 판정표 (라운드 1)\n| 쟁점 | 판정 | 근거 |\n|---|---|---|\n| 시간",
+          "skills": [],
+          "dependsOn": [],
+          "assignedSlot": 2,
+          "dispatchScore": 1,
+          "status": "DONE",
+          "attempts": 1,
+          "failedSlots": [],
+          "startedAt": 1797495815645,
+          "endedAt": 1797495816209,
+          "output": "- 숨은 가정: 모든 슬롯이 동시에 로그인 상태를 유지한다고 가정함 → LOGIN_REQUIRED 감지 시 수동 로그인 전환 절차를 명시해야 함.",
+          "error": null,
+          "roleTag": "D 역검증"
+        },
+        {
+          "jobId": "job_mxralj3s_lj4f",
+          "id": "D-EA-R1",
+          "title": "E 서명(A) (라운드 1)",
+          "instruction": "아래 C 전체본과 D 역검증 결과를 읽고 최종 승인 여부를 판단하라. 승인 시 정확히 \"서명\", 거절 시 \"거부: 사유 한 줄\" 형식으로 출력하라.\nC 전체본:\n### 판정표 (라운드 1)\n| 쟁점 | 판정 | 근거 |\n|---|---|---|\n| 시",
+          "skills": [],
+          "dependsOn": [],
+          "assignedSlot": 1,
+          "dispatchScore": 1,
+          "status": "DONE",
+          "attempts": 1,
+          "failedSlots": [],
+          "startedAt": 1797495816210,
+          "endedAt": 1797495816627,
+          "output": "거부: D 역검증에서 지적된 세션 만료(LOGIN_REQUIRED) 복구 절차를 C 본문에 반영해야 합니다.",
+          "error": null,
+          "roleTag": "E 서명(A)"
+        },
+        {
+          "jobId": "job_mxralj3s_lj4f",
+          "id": "D-EB-R1",
+          "title": "E 서명(B) (라운드 1)",
+          "instruction": "아래 C 전체본과 D 역검증 결과를 읽고 최종 승인 여부를 판단하라. 승인 시 정확히 \"서명\", 거절 시 \"거부: 사유 한 줄\" 형식으로 출력하라.\nC 전체본:\n### 판정표 (라운드 1)\n| 쟁점 | 판정 | 근거 |\n|---|---|---|\n| 시",
+          "skills": [],
+          "dependsOn": [],
+          "assignedSlot": 6,
+          "dispatchScore": 1,
+          "status": "DONE",
+          "attempts": 1,
+          "failedSlots": [],
+          "startedAt": 1797495816213,
+          "endedAt": 1797495816507,
+          "output": "거부: D 역검증에서 지적된 세션 만료(LOGIN_REQUIRED) 복구 절차를 C 본문에 반영해야 합니다.",
+          "error": null,
+          "roleTag": "E 서명(B)"
+        },
+        {
+          "jobId": "job_mxralj3s_lj4f",
+          "id": "D-EC-R1",
+          "title": "E 서명(C) (라운드 1)",
+          "instruction": "아래 C 전체본과 D 역검증 결과를 읽고 최종 승인 여부를 판단하라. 승인 시 정확히 \"서명\", 거절 시 \"거부: 사유 한 줄\" 형식으로 출력하라.\nC 전체본:\n### 판정표 (라운드 1)\n| 쟁점 | 판정 | 근거 |\n|---|---|---|\n| 시",
+          "skills": [],
+          "dependsOn": [],
+          "assignedSlot": 3,
+          "dispatchScore": 1,
+          "status": "DONE",
+          "attempts": 1,
+          "failedSlots": [],
+          "startedAt": 1797495816216,
+          "endedAt": 1797495816523,
+          "output": "거부: D 역검증에서 지적된 세션 만료(LOGIN_REQUIRED) 복구 절차를 C 본문에 반영해야 합니다.",
+          "error": null,
+          "roleTag": "E 서명(C)"
+        },
+        {
+          "jobId": "job_mxralj3s_lj4f",
+          "id": "D-ED-R1",
+          "title": "E 서명(D) (라운드 1)",
+          "instruction": "아래 C 전체본과 D 역검증 결과를 읽고 최종 승인 여부를 판단하라. 승인 시 정확히 \"서명\", 거절 시 \"거부: 사유 한 줄\" 형식으로 출력하라.\nC 전체본:\n### 판정표 (라운드 1)\n| 쟁점 | 판정 | 근거 |\n|---|---|---|\n| 시",
+          "skills": [],
+          "dependsOn": [],
+          "assignedSlot": 2,
+          "dispatchScore": 1,
+          "status": "DONE",
+          "attempts": 1,
+          "failedSlots": [],
+          "startedAt": 1797495816219,
+          "endedAt": 1797495816806,
+          "output": "거부: D 역검증에서 지적된 세션 만료(LOGIN_REQUIRED) 복구 절차를 C 본문에 반영해야 합니다.",
+          "error": null,
+          "roleTag": "E 서명(D)"
+        },
+        {
+          "jobId": "job_mxralj3s_lj4f",
+          "id": "D-B-R2",
+          "title": "B 반박 (라운드 2)",
+          "instruction": "아래 A 작성본의 오류·누락·근거 없는 주장을 항목별로 지적하라. 칭찬 금지. 문제가 없으면 빈 배열 []만 출력하라.\n이전 라운드 거부·역검증 지적 사항(반드시 재검토):\n[D 역검증 지적]\n- 숨은 가정: 모든 슬롯이 동시에 로그인 상태를 유지한다",
+          "skills": [],
+          "dependsOn": [],
+          "assignedSlot": 6,
+          "dispatchScore": 1,
+          "status": "DONE",
+          "attempts": 1,
+          "failedSlots": [],
+          "startedAt": 1797495816810,
+          "endedAt": 1797495817105,
+          "output": "[]",
+          "error": null,
+          "roleTag": "B 반박"
+        },
+        {
+          "jobId": "job_mxralj3s_lj4f",
+          "id": "D-C-R2",
+          "title": "C 판정 (라운드 2)",
+          "instruction": "A 작성본과 B 반박 목록을 비교해 쟁점별 채택/기각 판정표와 근거를 제시하고, 채택된 수정사항을 모두 반영한 전체본을 작성하라.\n목표: B2B SaaS 신규 출시를 위한 3개월 GTM 전략, 경쟁사 비교, 백엔드 아키텍처 및 QA 리스크 체크리스트 ",
+          "skills": [],
+          "dependsOn": [],
+          "assignedSlot": 3,
+          "dispatchScore": 1,
+          "status": "DONE",
+          "attempts": 1,
+          "failedSlots": [],
+          "startedAt": 1797495817107,
+          "endedAt": 1797495817404,
+          "output": "### 판정표 (라운드 2)\n| 쟁점 | 판정 | 근거 |\n|---|---|---|\n| 시간당 한도 초과 우회 | 채택 | hourlyCap 기반 후보 제외 + 자동 대체 배정 반영 |\n| 타임아웃 복구 기준 | 채택 | retryMax=2 및 실패 시 [누락] 표기 규칙 추가 |\n\n### 수정 반영 전체본\n\"B2B SaaS 신규 출시를 위한 3개월 GTM 전략, 경쟁사 비교, 백엔드 아키텍처 및 QA 리스크 체크리스트 수립\" 실행안은 슬롯별 독립 프로필, 시간당 한도 보호(hourlyCap), 실패 시 최대 2회 자동 재배정, 그리고 종결 마커 기반 완료 판정을 통합하여 안정적으로 운영합니다.",
+          "error": null,
+          "roleTag": "C 판정"
+        },
+        {
+          "jobId": "job_mxralj3s_lj4f",
+          "id": "D-D-R2",
+          "title": "D 역검증 (라운드 2)",
+          "instruction": "아래 C 전체본을 결론→전제 순서로 역추적하여 숨은 가정·부작용·논리 비약을 지적하라. 문제가 전혀 없으면 정확히 \"이상없음\" 한 줄만 출력하라.\nC 전체본:\n### 판정표 (라운드 2)\n| 쟁점 | 판정 | 근거 |\n|---|---|---|\n| 시간",
+          "skills": [],
+          "dependsOn": [],
+          "assignedSlot": 2,
+          "dispatchScore": 1,
+          "status": "DONE",
+          "attempts": 1,
+          "failedSlots": [],
+          "startedAt": 1797495817405,
+          "endedAt": 1797495817998,
+          "output": "이상없음",
+          "error": null,
+          "roleTag": "D 역검증"
+        },
+        {
+          "jobId": "job_mxralj3s_lj4f",
+          "id": "D-EA-R2",
+          "title": "E 서명(A) (라운드 2)",
+          "instruction": "아래 C 전체본과 D 역검증 결과를 읽고 최종 승인 여부를 판단하라. 승인 시 정확히 \"서명\", 거절 시 \"거부: 사유 한 줄\" 형식으로 출력하라.\nC 전체본:\n### 판정표 (라운드 2)\n| 쟁점 | 판정 | 근거 |\n|---|---|---|\n| 시",
+          "skills": [],
+          "dependsOn": [],
+          "assignedSlot": 1,
+          "dispatchScore": 1,
+          "status": "DONE",
+          "attempts": 1,
+          "failedSlots": [],
+          "startedAt": 1797495818000,
+          "endedAt": 1797495818425,
+          "output": "서명",
+          "error": null,
+          "roleTag": "E 서명(A)"
+        },
+        {
+          "jobId": "job_mxralj3s_lj4f",
+          "id": "D-EB-R2",
+          "title": "E 서명(B) (라운드 2)",
+          "instruction": "아래 C 전체본과 D 역검증 결과를 읽고 최종 승인 여부를 판단하라. 승인 시 정확히 \"서명\", 거절 시 \"거부: 사유 한 줄\" 형식으로 출력하라.\nC 전체본:\n### 판정표 (라운드 2)\n| 쟁점 | 판정 | 근거 |\n|---|---|---|\n| 시",
+          "skills": [],
+          "dependsOn": [],
+          "assignedSlot": 6,
+          "dispatchScore": 1,
+          "status": "DONE",
+          "attempts": 1,
+          "failedSlots": [],
+          "startedAt": 1797495818015,
+          "endedAt": 1797495818310,
+          "output": "서명",
+          "error": null,
+          "roleTag": "E 서명(B)"
+        },
+        {
+          "jobId": "job_mxralj3s_lj4f",
+          "id": "D-EC-R2",
+          "title": "E 서명(C) (라운드 2)",
+          "instruction": "아래 C 전체본과 D 역검증 결과를 읽고 최종 승인 여부를 판단하라. 승인 시 정확히 \"서명\", 거절 시 \"거부: 사유 한 줄\" 형식으로 출력하라.\nC 전체본:\n### 판정표 (라운드 2)\n| 쟁점 | 판정 | 근거 |\n|---|---|---|\n| 시",
+          "skills": [],
+          "dependsOn": [],
+          "assignedSlot": 3,
+          "dispatchScore": 1,
+          "status": "DONE",
+          "attempts": 1,
+          "failedSlots": [],
+          "startedAt": 1797495818034,
+          "endedAt": 1797495818320,
+          "output": "서명",
+          "error": null,
+          "roleTag": "E 서명(C)"
+        },
+        {
+          "jobId": "job_mxralj3s_lj4f",
+          "id": "D-ED-R2",
+          "title": "E 서명(D) (라운드 2)",
+          "instruction": "아래 C 전체본과 D 역검증 결과를 읽고 최종 승인 여부를 판단하라. 승인 시 정확히 \"서명\", 거절 시 \"거부: 사유 한 줄\" 형식으로 출력하라.\nC 전체본:\n### 판정표 (라운드 2)\n| 쟁점 | 판정 | 근거 |\n|---|---|---|\n| 시",
+          "skills": [],
+          "dependsOn": [],
+          "assignedSlot": 2,
+          "dispatchScore": 1,
+          "status": "DONE",
+          "attempts": 1,
+          "failedSlots": [],
+          "startedAt": 1797495818048,
+          "endedAt": 1797495818653,
+          "output": "서명",
+          "error": null,
+          "roleTag": "E 서명(D)"
+        }
+      ],
+      "finalOutput": "### 판정표 (라운드 2)\n| 쟁점 | 판정 | 근거 |\n|---|---|---|\n| 시간당 한도 초과 우회 | 채택 | hourlyCap 기반 후보 제외 + 자동 대체 배정 반영 |\n| 타임아웃 복구 기준 | 채택 | retryMax=2 및 실패 시 [누락] 표기 규칙 추가 |\n\n### 수정 반영 전체본\n\"B2B SaaS 신규 출시를 위한 3개월 GTM 전략, 경쟁사 비교, 백엔드 아키텍처 및 QA 리스크 체크리스트 수립\" 실행안은 슬롯별 독립 프로필, 시간당 한도 보호(hourlyCap), 실패 시 최대 2회 자동 재배정, 그리고 종결 마커 기반 완료 판정을 통합하여 안정적으로 운영합니다.\n\n---\n**토론(A~E) 합의 결과**: 라운드 2에서 참여 슬롯 전원 서명 통과",
+      "error": null,
+      "notice": null,
+      "totalTokens": 0,
+      "debateRounds": 2
+    },
+    {
+      "id": "job_mxra0rco_wnig",
+      "createdAt": 1797494845560,
+      "completedAt": 1797494847834,
+      "mode": "split",
+      "goal": "B2B SaaS 신규 출시를 위한 3개월 GTM 전략, 경쟁사 비교, 백엔드 아키텍처 및 QA 리스크 체크리스트 수립",
+      "status": "DONE",
+      "engine": "mock",
+      "commanderSlot": 1,
+      "mergerSlot": 1,
+      "selectedSlots": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9
+      ],
+      "tasks": [
+        {
+          "jobId": "job_mxra0rco_wnig",
+          "id": "T1",
+          "title": "핵심 문제 정의 및 요구사항 구조화",
+          "instruction": "\"B2B SaaS 신규 출시를 위한 3개월 GTM 전략, 경쟁사 비교, 백엔드 아키텍처 및 QA 리스크 체크리스트 수립\" 목표의 핵심 제약·성공 지표·이해관계자를 구조화하라.",
+          "skills": [
+            "planning",
+            "analysis"
+          ],
+          "dependsOn": [],
+          "assignedSlot": 3,
+          "dispatchScore": 0.529032,
+          "status": "DONE",
+          "attempts": 1,
+          "failedSlots": [],
+          "startedAt": 1797494845977,
+          "endedAt": 1797494846243,
+          "output": "**핵심 문제 정의 및 요구사항 구조화** — 슬롯 3 · Gemini (분석 · Workspace)\n\n- **핵심 분석**: \"B2B SaaS 신규 출시를 위한 3개월 GTM 전략, 경쟁사 비교, 백엔드 아키텍처 및 QA 리스크 체크리스트 수립\" 목표 중 담당 영역(analysis, research, planning) 관점에서 실행 가능한 구체안을 도출했습니다.\n- **세부 제안**:\n  1. 입력 조건과 선행 작업 산출물을 기준으로 중복 없는 핵심 요건을 정리했습니다.\n  2. 현장 적용 시 발생 가능한 병목(응답 지연·세션 만료·한도 초과)에 대한 대응 기준을 포함했습니다.\n  3. 후속 통합 단계에서 즉시 결합할 수 있도록 구조화된 Markdown 형식으로 결과를 정리했습니다.",
+          "error": null,
+          "feedback": "good"
+        },
+        {
+          "jobId": "job_mxra0rco_wnig",
+          "id": "T2",
+          "title": "시장·경쟁 환경 및 근거 리서치",
+          "instruction": "\"B2B SaaS 신규 출시를 위한 3개월 GTM 전략, 경쟁사 비교, 백엔드 아키텍처 및 QA 리스크 체크리스트 수립\"와 관련된 최신 트렌드·벤치마크·핵심 리스크 근거를 조사하라.",
+          "skills": [
+            "research",
+            "analysis"
+          ],
+          "dependsOn": [],
+          "assignedSlot": 4,
+          "dispatchScore": 0.524194,
+          "status": "DONE",
+          "attempts": 1,
+          "failedSlots": [],
+          "startedAt": 1797494845979,
+          "endedAt": 1797494846408,
+          "output": "**시장·경쟁 환경 및 근거 리서치** — 슬롯 4 · Perplexity (리서치 · 팀계정)\n\n- **핵심 분석**: \"B2B SaaS 신규 출시를 위한 3개월 GTM 전략, 경쟁사 비교, 백엔드 아키텍처 및 QA 리스크 체크리스트 수립\" 목표 중 담당 영역(research, analysis) 관점에서 실행 가능한 구체안을 도출했습니다.\n- **세부 제안**:\n  1. 입력 조건과 선행 작업 산출물을 기준으로 중복 없는 핵심 요건을 정리했습니다.\n  2. 현장 적용 시 발생 가능한 병목(응답 지연·세션 만료·한도 초과)에 대한 대응 기준을 포함했습니다.\n  3. 후속 통합 단계에서 즉시 결합할 수 있도록 구조화된 Markdown 형식으로 결과를 정리했습니다.",
+          "error": null
+        },
+        {
+          "jobId": "job_mxra0rco_wnig",
+          "id": "T3",
+          "title": "시스템 아키텍처 및 기술 구현안",
+          "instruction": "\"B2B SaaS 신규 출시를 위한 3개월 GTM 전략, 경쟁사 비교, 백엔드 아키텍처 및 QA 리스크 체크리스트 수립\" 달성을 위한 아키텍처·모듈 설계·구현 스택을 제안하라.",
+          "skills": [
+            "architecture",
+            "coding"
+          ],
+          "dependsOn": [
+            "T1"
+          ],
+          "assignedSlot": 2,
+          "dispatchScore": 0.533871,
+          "status": "DONE",
+          "attempts": 1,
+          "failedSlots": [],
+          "startedAt": 1797494846419,
+          "endedAt": 1797494847006,
+          "output": "**시스템 아키텍처 및 기술 구현안** — 슬롯 2 · Claude (설계 · 개인 Pro)\n\n- **핵심 분석**: \"B2B SaaS 신규 출시를 위한 3개월 GTM 전략, 경쟁사 비교, 백엔드 아키텍처 및 QA 리스크 체크리스트 수립\" 목표 중 담당 영역(architecture, coding, review) 관점에서 실행 가능한 구체안을 도출했습니다.\n- **세부 제안**:\n  1. 입력 조건과 선행 작업 산출물을 기준으로 중복 없는 핵심 요건을 정리했습니다.\n  2. 현장 적용 시 발생 가능한 병목(응답 지연·세션 만료·한도 초과)에 대한 대응 기준을 포함했습니다.\n  3. 후속 통합 단계에서 즉시 결합할 수 있도록 구조화된 Markdown 형식으로 결과를 정리했습니다.",
+          "error": null
+        },
+        {
+          "jobId": "job_mxra0rco_wnig",
+          "id": "T4",
+          "title": "QA 검증 계획 및 엣지케이스 점검",
+          "instruction": "T1·T3 설계에서 발생 가능한 장애·보안·운영 엣지케이스와 검증 체크리스트를 작성하라.",
+          "skills": [
+            "qa",
+            "review"
+          ],
+          "dependsOn": [
+            "T1",
+            "T3"
+          ],
+          "assignedSlot": 6,
+          "dispatchScore": 0.514516,
+          "status": "DONE",
+          "attempts": 1,
+          "failedSlots": [],
+          "startedAt": 1797494847007,
+          "endedAt": 1797494847302,
+          "output": "**QA 검증 계획 및 엣지케이스 점검** — 슬롯 6 · Grok (비평 · 검증계정)\n\n- **핵심 분석**: \"B2B SaaS 신규 출시를 위한 3개월 GTM 전략, 경쟁사 비교, 백엔드 아키텍처 및 QA 리스크 체크리스트 수립\" 목표 중 담당 영역(review, qa) 관점에서 실행 가능한 구체안을 도출했습니다.\n- **세부 제안**:\n  1. 입력 조건과 선행 작업 산출물을 기준으로 중복 없는 핵심 요건을 정리했습니다.\n  2. 현장 적용 시 발생 가능한 병목(응답 지연·세션 만료·한도 초과)에 대한 대응 기준을 포함했습니다.\n  3. 후속 통합 단계에서 즉시 결합할 수 있도록 구조화된 Markdown 형식으로 결과를 정리했습니다.",
+          "error": null
+        },
+        {
+          "jobId": "job_mxra0rco_wnig",
+          "id": "T5",
+          "title": "실행 로드맵 및 커뮤니케이션 초안",
+          "instruction": "선행 리서치와 설계를 바탕으로 단계별 마일스톤과 의사결정자용 요약 문서를 작성하라.",
+          "skills": [
+            "writing",
+            "planning"
+          ],
+          "dependsOn": [
+            "T2",
+            "T3"
+          ],
+          "assignedSlot": 1,
+          "dispatchScore": 0.337185,
+          "status": "DONE",
+          "attempts": 1,
+          "failedSlots": [],
+          "startedAt": 1797494847010,
+          "endedAt": 1797494847423,
+          "output": "**실행 로드맵 및 커뮤니케이션 초안** — 슬롯 1 · ChatGPT (지휘 · 회사메인계정)\n\n- **핵심 분석**: \"B2B SaaS 신규 출시를 위한 3개월 GTM 전략, 경쟁사 비교, 백엔드 아키텍처 및 QA 리스크 체크리스트 수립\" 목표 중 담당 영역(planning, architecture, general) 관점에서 실행 가능한 구체안을 도출했습니다.\n- **세부 제안**:\n  1. 입력 조건과 선행 작업 산출물을 기준으로 중복 없는 핵심 요건을 정리했습니다.\n  2. 현장 적용 시 발생 가능한 병목(응답 지연·세션 만료·한도 초과)에 대한 대응 기준을 포함했습니다.\n  3. 후속 통합 단계에서 즉시 결합할 수 있도록 구조화된 Markdown 형식으로 결과를 정리했습니다.",
+          "error": null
+        }
+      ],
+      "finalOutput": "# 통합 최종 결과 보고서\n\n> 목표: B2B SaaS 신규 출시를 위한 3개월 GTM 전략, 경쟁사 비교, 백엔드 아키텍처 및 QA 리스크 체크리스트 수립\n> 통합 슬롯: 슬롯 1 (ChatGPT · 지휘 · 회사메인계정)\n\n## 1. 핵심 요약\n각 전문 슬롯이 병렬로 산출한 분석·아키텍처·검증·실행 로드맵 결과를 중복 제거 후 하나로 통합했습니다.\n\n## 2. 영역별 통합 결론\n- **문제 정의 및 범위**: 제약 조건과 성공 지표를 명확히 확정하고 단계별 산출물 기준을 통일했습니다.\n- **근거 및 리서치**: 최신 시장·기술 기준과 잠재 리스크를 교차 확인하여 근거 없는 추정을 배제했습니다.\n- **설계 및 실행 방안**: 모듈 단위 병렬 실행과 실패 시 자동 재배정 체계를 적용해 운영 탄력성을 확보했습니다.\n- **품질·리스크 대응**: 엣지케이스 체크리스트와 한도·차단 감지 가드레일을 사전 반영했습니다.\n\n## 3. 후속 실행 체크리스트\n1. 각 슬롯 브라우저의 독립 프로필 로그인 상태 확인\n2. 대상 사이트 어댑터 셀렉터 보정 및 완료 판정 검증\n3. 최종 산출물 Markdown 저장 및 팀 공유",
+      "error": null,
+      "notice": null,
+      "totalTokens": 0
+    }
+  ],
+  "events": [
+    {
+      "id": 1,
+      "ts": 1797494845564,
+      "slotId": 1,
+      "jobId": null,
+      "taskId": "PLAN-1",
+      "level": "info",
+      "type": "pane:state",
+      "message": "슬롯 1 상태 전이: READY → SENDING (PLAN-1 전송)",
+      "payload": {
+        "from": "READY",
+        "to": "SENDING",
+        "reason": "PLAN-1 전송"
+      }
+    },
+    {
+      "id": 2,
+      "ts": 1797494845565,
+      "slotId": 1,
+      "jobId": "job_mxra0rco_wnig",
+      "taskId": "PLAN-1",
+      "level": "info",
+      "type": "task:sent",
+      "message": "슬롯 1(ChatGPT)로 PLAN-1 전송"
+    },
+    {
+      "id": 3,
+      "ts": 1797494845565,
+      "slotId": 1,
+      "jobId": null,
+      "taskId": "PLAN-1",
+      "level": "info",
+      "type": "pane:state",
+      "message": "슬롯 1 상태 전이: SENDING → GENERATING (PLAN-1 응답 생성)",
+      "payload": {
+        "from": "SENDING",
+        "to": "GENERATING",
+        "reason": "PLAN-1 응답 생성"
+      }
+    },
+    {
+      "id": 4,
+      "ts": 1797494845967,
+      "slotId": 1,
+      "jobId": null,
+      "taskId": "PLAN-1",
+      "level": "info",
+      "type": "pane:state",
+      "message": "슬롯 1 상태 전이: GENERATING → EXTRACTING (PLAN-1 결과 추출)",
+      "payload": {
+        "from": "GENERATING",
+        "to": "EXTRACTING",
+        "reason": "PLAN-1 결과 추출"
+      }
+    },
+    {
+      "id": 5,
+      "ts": 1797494845971,
+      "slotId": 1,
+      "jobId": "job_mxra0rco_wnig",
+      "taskId": "PLAN-1",
+      "level": "info",
+      "type": "task:done",
+      "message": "슬롯 1 PLAN-1 완료 (406ms)"
+    },
+    {
+      "id": 6,
+      "ts": 1797494845972,
+      "slotId": 1,
+      "jobId": null,
+      "taskId": null,
+      "level": "info",
+      "type": "pane:state",
+      "message": "슬롯 1 상태 전이: EXTRACTING → READY (PLAN-1 완료)",
+      "payload": {
+        "from": "EXTRACTING",
+        "to": "READY",
+        "reason": "PLAN-1 완료"
+      }
+    },
+    {
+      "id": 7,
+      "ts": 1797494845978,
+      "slotId": 3,
+      "jobId": null,
+      "taskId": "T1",
+      "level": "info",
+      "type": "pane:state",
+      "message": "슬롯 3 상태 전이: READY → SENDING (T1 전송)",
+      "payload": {
+        "from": "READY",
+        "to": "SENDING",
+        "reason": "T1 전송"
+      }
+    },
+    {
+      "id": 8,
+      "ts": 1797494845978,
+      "slotId": 3,
+      "jobId": "job_mxra0rco_wnig",
+      "taskId": "T1",
+      "level": "info",
+      "type": "task:sent",
+      "message": "슬롯 3(Gemini)로 T1 전송"
+    },
+    {
+      "id": 9,
+      "ts": 1797494845979,
+      "slotId": 3,
+      "jobId": null,
+      "taskId": "T1",
+      "level": "info",
+      "type": "pane:state",
+      "message": "슬롯 3 상태 전이: SENDING → GENERATING (T1 응답 생성)",
+      "payload": {
+        "from": "SENDING",
+        "to": "GENERATING",
+        "reason": "T1 응답 생성"
+      }
+    },
+    {
+      "id": 10,
+      "ts": 1797494845980,
+      "slotId": 4,
+      "jobId": null,
+      "taskId": "T2",
+      "level": "info",
+      "type": "pane:state",
+      "message": "슬롯 4 상태 전이: READY → SENDING (T2 전송)",
+      "payload": {
+        "from": "READY",
+        "to": "SENDING",
+        "reason": "T2 전송"
+      }
+    },
+    {
+      "id": 11,
+      "ts": 1797494845980,
+      "slotId": 4,
+      "jobId": "job_mxra0rco_wnig",
+      "taskId": "T2",
+      "level": "info",
+      "type": "task:sent",
+      "message": "슬롯 4(Perplexity)로 T2 전송"
+    },
+    {
+      "id": 12,
+      "ts": 1797494845981,
+      "slotId": 4,
+      "jobId": null,
+      "taskId": "T2",
+      "level": "info",
+      "type": "pane:state",
+      "message": "슬롯 4 상태 전이: SENDING → GENERATING (T2 응답 생성)",
+      "payload": {
+        "from": "SENDING",
+        "to": "GENERATING",
+        "reason": "T2 응답 생성"
+      }
+    },
+    {
+      "id": 13,
+      "ts": 1797494846240,
+      "slotId": 3,
+      "jobId": null,
+      "taskId": "T1",
+      "level": "info",
+      "type": "pane:state",
+      "message": "슬롯 3 상태 전이: GENERATING → EXTRACTING (T1 결과 추출)",
+      "payload": {
+        "from": "GENERATING",
+        "to": "EXTRACTING",
+        "reason": "T1 결과 추출"
+      }
+    },
+    {
+      "id": 14,
+      "ts": 1797494846242,
+      "slotId": 3,
+      "jobId": "job_mxra0rco_wnig",
+      "taskId": "T1",
+      "level": "info",
+      "type": "task:done",
+      "message": "슬롯 3 T1 완료 (263ms)"
+    },
+    {
+      "id": 15,
+      "ts": 1797494846242,
+      "slotId": 3,
+      "jobId": null,
+      "taskId": null,
+      "level": "info",
+      "type": "pane:state",
+      "message": "슬롯 3 상태 전이: EXTRACTING → READY (T1 완료)",
+      "payload": {
+        "from": "EXTRACTING",
+        "to": "READY",
+        "reason": "T1 완료"
+      }
+    },
+    {
+      "id": 16,
+      "ts": 1797494846400,
+      "slotId": 4,
+      "jobId": null,
+      "taskId": "T2",
+      "level": "info",
+      "type": "pane:state",
+      "message": "슬롯 4 상태 전이: GENERATING → EXTRACTING (T2 결과 추출)",
+      "payload": {
+        "from": "GENERATING",
+        "to": "EXTRACTING",
+        "reason": "T2 결과 추출"
+      }
+    },
+    {
+      "id": 17,
+      "ts": 1797494846407,
+      "slotId": 4,
+      "jobId": "job_mxra0rco_wnig",
+      "taskId": "T2",
+      "level": "info",
+      "type": "task:done",
+      "message": "슬롯 4 T2 완료 (427ms)"
+    },
+    {
+      "id": 18,
+      "ts": 1797494846408,
+      "slotId": 4,
+      "jobId": null,
+      "taskId": null,
+      "level": "info",
+      "type": "pane:state",
+      "message": "슬롯 4 상태 전이: EXTRACTING → READY (T2 완료)",
+      "payload": {
+        "from": "EXTRACTING",
+        "to": "READY",
+        "reason": "T2 완료"
+      }
+    },
+    {
+      "id": 19,
+      "ts": 1797494846421,
+      "slotId": 2,
+      "jobId": null,
+      "taskId": "T3",
+      "level": "info",
+      "type": "pane:state",
+      "message": "슬롯 2 상태 전이: READY → SENDING (T3 전송)",
+      "payload": {
+        "from": "READY",
+        "to": "SENDING",
+        "reason": "T3 전송"
+      }
+    },
+    {
+      "id": 20,
+      "ts": 1797494846426,
+      "slotId": 2,
+      "jobId": "job_mxra0rco_wnig",
+      "taskId": "T3",
+      "level": "info",
+      "type": "task:sent",
+      "message": "슬롯 2(Claude)로 T3 전송"
+    },
+    {
+      "id": 21,
+      "ts": 1797494846427,
+      "slotId": 2,
+      "jobId": null,
+      "taskId": "T3",
+      "level": "info",
+      "type": "pane:state",
+      "message": "슬롯 2 상태 전이: SENDING → GENERATING (T3 응답 생성)",
+      "payload": {
+        "from": "SENDING",
+        "to": "GENERATING",
+        "reason": "T3 응답 생성"
+      }
+    },
+    {
+      "id": 22,
+      "ts": 1797494846968,
+      "slotId": 2,
+      "jobId": null,
+      "taskId": "T3",
+      "level": "info",
+      "type": "pane:state",
+      "message": "슬롯 2 상태 전이: GENERATING → EXTRACTING (T3 결과 추출)",
+      "payload": {
+        "from": "GENERATING",
+        "to": "EXTRACTING",
+        "reason": "T3 결과 추출"
+      }
+    },
+    {
+      "id": 23,
+      "ts": 1797494847000,
+      "slotId": 2,
+      "jobId": "job_mxra0rco_wnig",
+      "taskId": "T3",
+      "level": "info",
+      "type": "task:done",
+      "message": "슬롯 2 T3 완료 (577ms)"
+    },
+    {
+      "id": 24,
+      "ts": 1797494847005,
+      "slotId": 2,
+      "jobId": null,
+      "taskId": null,
+      "level": "info",
+      "type": "pane:state",
+      "message": "슬롯 2 상태 전이: EXTRACTING → READY (T3 완료)",
+      "payload": {
+        "from": "EXTRACTING",
+        "to": "READY",
+        "reason": "T3 완료"
+      }
+    },
+    {
+      "id": 25,
+      "ts": 1797494847008,
+      "slotId": 6,
+      "jobId": null,
+      "taskId": "T4",
+      "level": "info",
+      "type": "pane:state",
+      "message": "슬롯 6 상태 전이: READY → SENDING (T4 전송)",
+      "payload": {
+        "from": "READY",
+        "to": "SENDING",
+        "reason": "T4 전송"
+      }
+    },
+    {
+      "id": 26,
+      "ts": 1797494847009,
+      "slotId": 6,
+      "jobId": "job_mxra0rco_wnig",
+      "taskId": "T4",
+      "level": "info",
+      "type": "task:sent",
+      "message": "슬롯 6(Grok)로 T4 전송"
+    },
+    {
+      "id": 27,
+      "ts": 1797494847009,
+      "slotId": 6,
+      "jobId": null,
+      "taskId": "T4",
+      "level": "info",
+      "type": "pane:state",
+      "message": "슬롯 6 상태 전이: SENDING → GENERATING (T4 응답 생성)",
+      "payload": {
+        "from": "SENDING",
+        "to": "GENERATING",
+        "reason": "T4 응답 생성"
+      }
+    },
+    {
+      "id": 28,
+      "ts": 1797494847014,
+      "slotId": 1,
+      "jobId": null,
+      "taskId": "T5",
+      "level": "info",
+      "type": "pane:state",
+      "message": "슬롯 1 상태 전이: READY → SENDING (T5 전송)",
+      "payload": {
+        "from": "READY",
+        "to": "SENDING",
+        "reason": "T5 전송"
+      }
+    },
+    {
+      "id": 29,
+      "ts": 1797494847015,
+      "slotId": 1,
+      "jobId": "job_mxra0rco_wnig",
+      "taskId": "T5",
+      "level": "info",
+      "type": "task:sent",
+      "message": "슬롯 1(ChatGPT)로 T5 전송"
+    },
+    {
+      "id": 30,
+      "ts": 1797494847016,
+      "slotId": 1,
+      "jobId": null,
+      "taskId": "T5",
+      "level": "info",
+      "type": "pane:state",
+      "message": "슬롯 1 상태 전이: SENDING → GENERATING (T5 응답 생성)",
+      "payload": {
+        "from": "SENDING",
+        "to": "GENERATING",
+        "reason": "T5 응답 생성"
+      }
+    },
+    {
+      "id": 31,
+      "ts": 1797494847270,
+      "slotId": 6,
+      "jobId": null,
+      "taskId": "T4",
+      "level": "info",
+      "type": "pane:state",
+      "message": "슬롯 6 상태 전이: GENERATING → EXTRACTING (T4 결과 추출)",
+      "payload": {
+        "from": "GENERATING",
+        "to": "EXTRACTING",
+        "reason": "T4 결과 추출"
+      }
+    },
+    {
+      "id": 32,
+      "ts": 1797494847301,
+      "slotId": 6,
+      "jobId": "job_mxra0rco_wnig",
+      "taskId": "T4",
+      "level": "info",
+      "type": "task:done",
+      "message": "슬롯 6 T4 완료 (291ms)"
+    },
+    {
+      "id": 33,
+      "ts": 1797494847301,
+      "slotId": 6,
+      "jobId": null,
+      "taskId": null,
+      "level": "info",
+      "type": "pane:state",
+      "message": "슬롯 6 상태 전이: EXTRACTING → READY (T4 완료)",
+      "payload": {
+        "from": "EXTRACTING",
+        "to": "READY",
+        "reason": "T4 완료"
+      }
+    },
+    {
+      "id": 34,
+      "ts": 1797494847419,
+      "slotId": 1,
+      "jobId": null,
+      "taskId": "T5",
+      "level": "info",
+      "type": "pane:state",
+      "message": "슬롯 1 상태 전이: GENERATING → EXTRACTING (T5 결과 추출)",
+      "payload": {
+        "from": "GENERATING",
+        "to": "EXTRACTING",
+        "reason": "T5 결과 추출"
+      }
+    },
+    {
+      "id": 35,
+      "ts": 1797494847421,
+      "slotId": 1,
+      "jobId": "job_mxra0rco_wnig",
+      "taskId": "T5",
+      "level": "info",
+      "type": "task:done",
+      "message": "슬롯 1 T5 완료 (406ms)"
+    },
+    {
+      "id": 36,
+      "ts": 1797494847422,
+      "slotId": 1,
+      "jobId": null,
+      "taskId": null,
+      "level": "info",
+      "type": "pane:state",
+      "message": "슬롯 1 상태 전이: EXTRACTING → READY (T5 완료)",
+      "payload": {
+        "from": "EXTRACTING",
+        "to": "READY",
+        "reason": "T5 완료"
+      }
+    },
+    {
+      "id": 37,
+      "ts": 1797494847426,
+      "slotId": 1,
+      "jobId": null,
+      "taskId": "MERGE",
+      "level": "info",
+      "type": "pane:state",
+      "message": "슬롯 1 상태 전이: READY → SENDING (MERGE 전송)",
+      "payload": {
+        "from": "READY",
+        "to": "SENDING",
+        "reason": "MERGE 전송"
+      }
+    },
+    {
+      "id": 38,
+      "ts": 1797494847426,
+      "slotId": 1,
+      "jobId": "job_mxra0rco_wnig",
+      "taskId": "MERGE",
+      "level": "info",
+      "type": "task:sent",
+      "message": "슬롯 1(ChatGPT)로 MERGE 전송"
+    },
+    {
+      "id": 39,
+      "ts": 1797494847427,
+      "slotId": 1,
+      "jobId": null,
+      "taskId": "MERGE",
+      "level": "info",
+      "type": "pane:state",
+      "message": "슬롯 1 상태 전이: SENDING → GENERATING (MERGE 응답 생성)",
+      "payload": {
+        "from": "SENDING",
+        "to": "GENERATING",
+        "reason": "MERGE 응답 생성"
+      }
+    },
+    {
+      "id": 40,
+      "ts": 1797494847829,
+      "slotId": 1,
+      "jobId": null,
+      "taskId": "MERGE",
+      "level": "info",
+      "type": "pane:state",
+      "message": "슬롯 1 상태 전이: GENERATING → EXTRACTING (MERGE 결과 추출)",
+      "payload": {
+        "from": "GENERATING",
+        "to": "EXTRACTING",
+        "reason": "MERGE 결과 추출"
+      }
+    },
+    {
+      "id": 41,
+      "ts": 1797494847832,
+      "slotId": 1,
+      "jobId": "job_mxra0rco_wnig",
+      "taskId": "MERGE",
+      "level": "info",
+      "type": "task:done",
+      "message": "슬롯 1 MERGE 완료 (406ms)"
+    },
+    {
+      "id": 42,
+      "ts": 1797494847833,
+      "slotId": 1,
+      "jobId": null,
+      "taskId": null,
+      "level": "info",
+      "type": "pane:state",
+      "message": "슬롯 1 상태 전이: EXTRACTING → READY (MERGE 완료)",
+      "payload": {
+        "from": "EXTRACTING",
+        "to": "READY",
+        "reason": "MERGE 완료"
+      }
+    },
+    {
+      "id": 43,
+      "ts": 1797494852329,
+      "slotId": null,
+      "jobId": null,
+      "taskId": null,
+      "level": "info",
+      "type": "log",
+      "message": "사이트 어댑터(ChatGPT) 설정이 저장되었습니다."
+    },
+    {
+      "id": 44,
+      "ts": 1797495813777,
+      "slotId": 9,
+      "jobId": null,
+      "taskId": null,
+      "level": "warn",
+      "type": "pane:state",
+      "message": "슬롯 9 상태 전이: READY → PAUSED (BLOCKED(CAPTCHA 감지))",
+      "payload": {
+        "from": "READY",
+        "to": "PAUSED",
+        "reason": "BLOCKED(CAPTCHA 감지)"
+      }
+    },
+    {
+      "id": 45,
+      "ts": 1797495814174,
+      "slotId": 9,
+      "jobId": null,
+      "taskId": null,
+      "level": "info",
+      "type": "pane:state",
+      "message": "슬롯 9 상태 전이: PAUSED → READY (사용자 재개 / 상태 해소)",
+      "payload": {
+        "from": "PAUSED",
+        "to": "READY",
+        "reason": "사용자 재개 / 상태 해소"
+      }
+    },
+    {
+      "id": 46,
+      "ts": 1797495814654,
+      "slotId": 1,
+      "jobId": null,
+      "taskId": "D-A",
+      "level": "info",
+      "type": "pane:state",
+      "message": "슬롯 1 상태 전이: READY → SENDING (D-A 전송)",
+      "payload": {
+        "from": "READY",
+        "to": "SENDING",
+        "reason": "D-A 전송"
+      }
+    },
+    {
+      "id": 47,
+      "ts": 1797495814655,
+      "slotId": 1,
+      "jobId": "job_mxralj3s_lj4f",
+      "taskId": "D-A",
+      "level": "info",
+      "type": "task:sent",
+      "message": "슬롯 1(ChatGPT)로 D-A 전송"
+    },
+    {
+      "id": 48,
+      "ts": 1797495814657,
+      "slotId": 1,
+      "jobId": null,
+      "taskId": "D-A",
+      "level": "info",
+      "type": "pane:state",
+      "message": "슬롯 1 상태 전이: SENDING → GENERATING (D-A 응답 생성)",
+      "payload": {
+        "from": "SENDING",
+        "to": "GENERATING",
+        "reason": "D-A 응답 생성"
+      }
+    },
+    {
+      "id": 49,
+      "ts": 1797495815059,
+      "slotId": 1,
+      "jobId": null,
+      "taskId": "D-A",
+      "level": "info",
+      "type": "pane:state",
+      "message": "슬롯 1 상태 전이: GENERATING → EXTRACTING (D-A 결과 추출)",
+      "payload": {
+        "from": "GENERATING",
+        "to": "EXTRACTING",
+        "reason": "D-A 결과 추출"
+      }
+    },
+    {
+      "id": 50,
+      "ts": 1797495815100,
+      "slotId": 1,
+      "jobId": "job_mxralj3s_lj4f",
+      "taskId": "D-A",
+      "level": "info",
+      "type": "task:done",
+      "message": "슬롯 1 D-A 완료 (406ms)"
+    },
+    {
+      "id": 51,
+      "ts": 1797495815102,
+      "slotId": 1,
+      "jobId": null,
+      "taskId": null,
+      "level": "info",
+      "type": "pane:state",
+      "message": "슬롯 1 상태 전이: EXTRACTING → READY (D-A 완료)",
+      "payload": {
+        "from": "EXTRACTING",
+        "to": "READY",
+        "reason": "D-A 완료"
+      }
+    },
+    {
+      "id": 52,
+      "ts": 1797495815106,
+      "slotId": 6,
+      "jobId": null,
+      "taskId": "D-B-R1",
+      "level": "info",
+      "type": "pane:state",
+      "message": "슬롯 6 상태 전이: READY → SENDING (D-B-R1 전송)",
+      "payload": {
+        "from": "READY",
+        "to": "SENDING",
+        "reason": "D-B-R1 전송"
+      }
+    },
+    {
+      "id": 53,
+      "ts": 1797495815107,
+      "slotId": 6,
+      "jobId": "job_mxralj3s_lj4f",
+      "taskId": "D-B-R1",
+      "level": "info",
+      "type": "task:sent",
+      "message": "슬롯 6(Grok)로 D-B-R1 전송"
+    },
+    {
+      "id": 54,
+      "ts": 1797495815108,
+      "slotId": 6,
+      "jobId": null,
+      "taskId": "D-B-R1",
+      "level": "info",
+      "type": "pane:state",
+      "message": "슬롯 6 상태 전이: SENDING → GENERATING (D-B-R1 응답 생성)",
+      "payload": {
+        "from": "SENDING",
+        "to": "GENERATING",
+        "reason": "D-B-R1 응답 생성"
+      }
+    },
+    {
+      "id": 55,
+      "ts": 1797495815369,
+      "slotId": 6,
+      "jobId": null,
+      "taskId": "D-B-R1",
+      "level": "info",
+      "type": "pane:state",
+      "message": "슬롯 6 상태 전이: GENERATING → EXTRACTING (D-B-R1 결과 추출)",
+      "payload": {
+        "from": "GENERATING",
+        "to": "EXTRACTING",
+        "reason": "D-B-R1 결과 추출"
+      }
+    },
+    {
+      "id": 56,
+      "ts": 1797495815372,
+      "slotId": 6,
+      "jobId": "job_mxralj3s_lj4f",
+      "taskId": "D-B-R1",
+      "level": "info",
+      "type": "task:done",
+      "message": "슬롯 6 D-B-R1 완료 (265ms)"
+    },
+    {
+      "id": 57,
+      "ts": 1797495815372,
+      "slotId": 6,
+      "jobId": null,
+      "taskId": null,
+      "level": "info",
+      "type": "pane:state",
+      "message": "슬롯 6 상태 전이: EXTRACTING → READY (D-B-R1 완료)",
+      "payload": {
+        "from": "EXTRACTING",
+        "to": "READY",
+        "reason": "D-B-R1 완료"
+      }
+    },
+    {
+      "id": 58,
+      "ts": 1797495815375,
+      "slotId": 3,
+      "jobId": null,
+      "taskId": "D-C-R1",
+      "level": "info",
+      "type": "pane:state",
+      "message": "슬롯 3 상태 전이: READY → SENDING (D-C-R1 전송)",
+      "payload": {
+        "from": "READY",
+        "to": "SENDING",
+        "reason": "D-C-R1 전송"
+      }
+    },
+    {
+      "id": 59,
+      "ts": 1797495815376,
+      "slotId": 3,
+      "jobId": "job_mxralj3s_lj4f",
+      "taskId": "D-C-R1",
+      "level": "info",
+      "type": "task:sent",
+      "message": "슬롯 3(Gemini)로 D-C-R1 전송"
+    },
+    {
+      "id": 60,
+      "ts": 1797495815376,
+      "slotId": 3,
+      "jobId": null,
+      "taskId": "D-C-R1",
+      "level": "info",
+      "type": "pane:state",
+      "message": "슬롯 3 상태 전이: SENDING → GENERATING (D-C-R1 응답 생성)",
+      "payload": {
+        "from": "SENDING",
+        "to": "GENERATING",
+        "reason": "D-C-R1 응답 생성"
+      }
+    },
+    {
+      "id": 61,
+      "ts": 1797495815639,
+      "slotId": 3,
+      "jobId": null,
+      "taskId": "D-C-R1",
+      "level": "info",
+      "type": "pane:state",
+      "message": "슬롯 3 상태 전이: GENERATING → EXTRACTING (D-C-R1 결과 추출)",
+      "payload": {
+        "from": "GENERATING",
+        "to": "EXTRACTING",
+        "reason": "D-C-R1 결과 추출"
+      }
+    },
+    {
+      "id": 62,
+      "ts": 1797495815641,
+      "slotId": 3,
+      "jobId": "job_mxralj3s_lj4f",
+      "taskId": "D-C-R1",
+      "level": "info",
+      "type": "task:done",
+      "message": "슬롯 3 D-C-R1 완료 (265ms)"
+    },
+    {
+      "id": 63,
+      "ts": 1797495815642,
+      "slotId": 3,
+      "jobId": null,
+      "taskId": null,
+      "level": "info",
+      "type": "pane:state",
+      "message": "슬롯 3 상태 전이: EXTRACTING → READY (D-C-R1 완료)",
+      "payload": {
+        "from": "EXTRACTING",
+        "to": "READY",
+        "reason": "D-C-R1 완료"
+      }
+    },
+    {
+      "id": 64,
+      "ts": 1797495815646,
+      "slotId": 2,
+      "jobId": null,
+      "taskId": "D-D-R1",
+      "level": "info",
+      "type": "pane:state",
+      "message": "슬롯 2 상태 전이: READY → SENDING (D-D-R1 전송)",
+      "payload": {
+        "from": "READY",
+        "to": "SENDING",
+        "reason": "D-D-R1 전송"
+      }
+    },
+    {
+      "id": 65,
+      "ts": 1797495815647,
+      "slotId": 2,
+      "jobId": "job_mxralj3s_lj4f",
+      "taskId": "D-D-R1",
+      "level": "info",
+      "type": "task:sent",
+      "message": "슬롯 2(Claude)로 D-D-R1 전송"
+    },
+    {
+      "id": 66,
+      "ts": 1797495815648,
+      "slotId": 2,
+      "jobId": null,
+      "taskId": "D-D-R1",
+      "level": "info",
+      "type": "pane:state",
+      "message": "슬롯 2 상태 전이: SENDING → GENERATING (D-D-R1 응답 생성)",
+      "payload": {
+        "from": "SENDING",
+        "to": "GENERATING",
+        "reason": "D-D-R1 응답 생성"
+      }
+    },
+    {
+      "id": 67,
+      "ts": 1797495816203,
+      "slotId": 2,
+      "jobId": null,
+      "taskId": "D-D-R1",
+      "level": "info",
+      "type": "pane:state",
+      "message": "슬롯 2 상태 전이: GENERATING → EXTRACTING (D-D-R1 결과 추출)",
+      "payload": {
+        "from": "GENERATING",
+        "to": "EXTRACTING",
+        "reason": "D-D-R1 결과 추출"
+      }
+    },
+    {
+      "id": 68,
+      "ts": 1797495816207,
+      "slotId": 2,
+      "jobId": "job_mxralj3s_lj4f",
+      "taskId": "D-D-R1",
+      "level": "info",
+      "type": "task:done",
+      "message": "슬롯 2 D-D-R1 완료 (558ms)"
+    },
+    {
+      "id": 69,
+      "ts": 1797495816208,
+      "slotId": 2,
+      "jobId": null,
+      "taskId": null,
+      "level": "info",
+      "type": "pane:state",
+      "message": "슬롯 2 상태 전이: EXTRACTING → READY (D-D-R1 완료)",
+      "payload": {
+        "from": "EXTRACTING",
+        "to": "READY",
+        "reason": "D-D-R1 완료"
+      }
+    },
+    {
+      "id": 70,
+      "ts": 1797495816211,
+      "slotId": 1,
+      "jobId": null,
+      "taskId": "D-EA-R1",
+      "level": "info",
+      "type": "pane:state",
+      "message": "슬롯 1 상태 전이: READY → SENDING (D-EA-R1 전송)",
+      "payload": {
+        "from": "READY",
+        "to": "SENDING",
+        "reason": "D-EA-R1 전송"
+      }
+    },
+    {
+      "id": 71,
+      "ts": 1797495816211,
+      "slotId": 1,
+      "jobId": "job_mxralj3s_lj4f",
+      "taskId": "D-EA-R1",
+      "level": "info",
+      "type": "task:sent",
+      "message": "슬롯 1(ChatGPT)로 D-EA-R1 전송"
+    },
+    {
+      "id": 72,
+      "ts": 1797495816212,
+      "slotId": 1,
+      "jobId": null,
+      "taskId": "D-EA-R1",
+      "level": "info",
+      "type": "pane:state",
+      "message": "슬롯 1 상태 전이: SENDING → GENERATING (D-EA-R1 응답 생성)",
+      "payload": {
+        "from": "SENDING",
+        "to": "GENERATING",
+        "reason": "D-EA-R1 응답 생성"
+      }
+    },
+    {
+      "id": 73,
+      "ts": 1797495816214,
+      "slotId": 6,
+      "jobId": null,
+      "taskId": "D-EB-R1",
+      "level": "info",
+      "type": "pane:state",
+      "message": "슬롯 6 상태 전이: READY → SENDING (D-EB-R1 전송)",
+      "payload": {
+        "from": "READY",
+        "to": "SENDING",
+        "reason": "D-EB-R1 전송"
+      }
+    },
+    {
+      "id": 74,
+      "ts": 1797495816215,
+      "slotId": 6,
+      "jobId": "job_mxralj3s_lj4f",
+      "taskId": "D-EB-R1",
+      "level": "info",
+      "type": "task:sent",
+      "message": "슬롯 6(Grok)로 D-EB-R1 전송"
+    },
+    {
+      "id": 75,
+      "ts": 1797495816215,
+      "slotId": 6,
+      "jobId": null,
+      "taskId": "D-EB-R1",
+      "level": "info",
+      "type": "pane:state",
+      "message": "슬롯 6 상태 전이: SENDING → GENERATING (D-EB-R1 응답 생성)",
+      "payload": {
+        "from": "SENDING",
+        "to": "GENERATING",
+        "reason": "D-EB-R1 응답 생성"
+      }
+    },
+    {
+      "id": 76,
+      "ts": 1797495816217,
+      "slotId": 3,
+      "jobId": null,
+      "taskId": "D-EC-R1",
+      "level": "info",
+      "type": "pane:state",
+      "message": "슬롯 3 상태 전이: READY → SENDING (D-EC-R1 전송)",
+      "payload": {
+        "from": "READY",
+        "to": "SENDING",
+        "reason": "D-EC-R1 전송"
+      }
+    },
+    {
+      "id": 77,
+      "ts": 1797495816218,
+      "slotId": 3,
+      "jobId": "job_mxralj3s_lj4f",
+      "taskId": "D-EC-R1",
+      "level": "info",
+      "type": "task:sent",
+      "message": "슬롯 3(Gemini)로 D-EC-R1 전송"
+    },
+    {
+      "id": 78,
+      "ts": 1797495816218,
+      "slotId": 3,
+      "jobId": null,
+      "taskId": "D-EC-R1",
+      "level": "info",
+      "type": "pane:state",
+      "message": "슬롯 3 상태 전이: SENDING → GENERATING (D-EC-R1 응답 생성)",
+      "payload": {
+        "from": "SENDING",
+        "to": "GENERATING",
+        "reason": "D-EC-R1 응답 생성"
+      }
+    },
+    {
+      "id": 79,
+      "ts": 1797495816220,
+      "slotId": 2,
+      "jobId": null,
+      "taskId": "D-ED-R1",
+      "level": "info",
+      "type": "pane:state",
+      "message": "슬롯 2 상태 전이: READY → SENDING (D-ED-R1 전송)",
+      "payload": {
+        "from": "READY",
+        "to": "SENDING",
+        "reason": "D-ED-R1 전송"
+      }
+    },
+    {
+      "id": 80,
+      "ts": 1797495816221,
+      "slotId": 2,
+      "jobId": "job_mxralj3s_lj4f",
+      "taskId": "D-ED-R1",
+      "level": "info",
+      "type": "task:sent",
+      "message": "슬롯 2(Claude)로 D-ED-R1 전송"
+    },
+    {
+      "id": 81,
+      "ts": 1797495816224,
+      "slotId": 2,
+      "jobId": null,
+      "taskId": "D-ED-R1",
+      "level": "info",
+      "type": "pane:state",
+      "message": "슬롯 2 상태 전이: SENDING → GENERATING (D-ED-R1 응답 생성)",
+      "payload": {
+        "from": "SENDING",
+        "to": "GENERATING",
+        "reason": "D-ED-R1 응답 생성"
+      }
+    },
+    {
+      "id": 82,
+      "ts": 1797495816499,
+      "slotId": 6,
+      "jobId": null,
+      "taskId": "D-EB-R1",
+      "level": "info",
+      "type": "pane:state",
+      "message": "슬롯 6 상태 전이: GENERATING → EXTRACTING (D-EB-R1 결과 추출)",
+      "payload": {
+        "from": "GENERATING",
+        "to": "EXTRACTING",
+        "reason": "D-EB-R1 결과 추출"
+      }
+    },
+    {
+      "id": 83,
+      "ts": 1797495816503,
+      "slotId": 6,
+      "jobId": "job_mxralj3s_lj4f",
+      "taskId": "D-EB-R1",
+      "level": "info",
+      "type": "task:done",
+      "message": "슬롯 6 D-EB-R1 완료 (288ms)"
+    },
+    {
+      "id": 84,
+      "ts": 1797495816505,
+      "slotId": 6,
+      "jobId": null,
+      "taskId": null,
+      "level": "info",
+      "type": "pane:state",
+      "message": "슬롯 6 상태 전이: EXTRACTING → READY (D-EB-R1 완료)",
+      "payload": {
+        "from": "EXTRACTING",
+        "to": "READY",
+        "reason": "D-EB-R1 완료"
+      }
+    },
+    {
+      "id": 85,
+      "ts": 1797495816512,
+      "slotId": 3,
+      "jobId": null,
+      "taskId": "D-EC-R1",
+      "level": "info",
+      "type": "pane:state",
+      "message": "슬롯 3 상태 전이: GENERATING → EXTRACTING (D-EC-R1 결과 추출)",
+      "payload": {
+        "from": "GENERATING",
+        "to": "EXTRACTING",
+        "reason": "D-EC-R1 결과 추출"
+      }
+    },
+    {
+      "id": 86,
+      "ts": 1797495816520,
+      "slotId": 3,
+      "jobId": "job_mxralj3s_lj4f",
+      "taskId": "D-EC-R1",
+      "level": "info",
+      "type": "task:done",
+      "message": "슬롯 3 D-EC-R1 완료 (298ms)"
+    },
+    {
+      "id": 87,
+      "ts": 1797495816521,
+      "slotId": 3,
+      "jobId": null,
+      "taskId": null,
+      "level": "info",
+      "type": "pane:state",
+      "message": "슬롯 3 상태 전이: EXTRACTING → READY (D-EC-R1 완료)",
+      "payload": {
+        "from": "EXTRACTING",
+        "to": "READY",
+        "reason": "D-EC-R1 완료"
+      }
+    },
+    {
+      "id": 88,
+      "ts": 1797495816616,
+      "slotId": 1,
+      "jobId": null,
+      "taskId": "D-EA-R1",
+      "level": "info",
+      "type": "pane:state",
+      "message": "슬롯 1 상태 전이: GENERATING → EXTRACTING (D-EA-R1 결과 추출)",
+      "payload": {
+        "from": "GENERATING",
+        "to": "EXTRACTING",
+        "reason": "D-EA-R1 결과 추출"
+      }
+    },
+    {
+      "id": 89,
+      "ts": 1797495816622,
+      "slotId": 1,
+      "jobId": "job_mxralj3s_lj4f",
+      "taskId": "D-EA-R1",
+      "level": "info",
+      "type": "task:done",
+      "message": "슬롯 1 D-EA-R1 완료 (407ms)"
+    },
+    {
+      "id": 90,
+      "ts": 1797495816626,
+      "slotId": 1,
+      "jobId": null,
+      "taskId": null,
+      "level": "info",
+      "type": "pane:state",
+      "message": "슬롯 1 상태 전이: EXTRACTING → READY (D-EA-R1 완료)",
+      "payload": {
+        "from": "EXTRACTING",
+        "to": "READY",
+        "reason": "D-EA-R1 완료"
+      }
+    },
+    {
+      "id": 91,
+      "ts": 1797495816767,
+      "slotId": 2,
+      "jobId": null,
+      "taskId": "D-ED-R1",
+      "level": "info",
+      "type": "pane:state",
+      "message": "슬롯 2 상태 전이: GENERATING → EXTRACTING (D-ED-R1 결과 추출)",
+      "payload": {
+        "from": "GENERATING",
+        "to": "EXTRACTING",
+        "reason": "D-ED-R1 결과 추출"
+      }
+    },
+    {
+      "id": 92,
+      "ts": 1797495816803,
+      "slotId": 2,
+      "jobId": "job_mxralj3s_lj4f",
+      "taskId": "D-ED-R1",
+      "level": "info",
+      "type": "task:done",
+      "message": "슬롯 2 D-ED-R1 완료 (580ms)"
+    },
+    {
+      "id": 93,
+      "ts": 1797495816805,
+      "slotId": 2,
+      "jobId": null,
+      "taskId": null,
+      "level": "info",
+      "type": "pane:state",
+      "message": "슬롯 2 상태 전이: EXTRACTING → READY (D-ED-R1 완료)",
+      "payload": {
+        "from": "EXTRACTING",
+        "to": "READY",
+        "reason": "D-ED-R1 완료"
+      }
+    },
+    {
+      "id": 94,
+      "ts": 1797495816815,
+      "slotId": 6,
+      "jobId": null,
+      "taskId": "D-B-R2",
+      "level": "info",
+      "type": "pane:state",
+      "message": "슬롯 6 상태 전이: READY → SENDING (D-B-R2 전송)",
+      "payload": {
+        "from": "READY",
+        "to": "SENDING",
+        "reason": "D-B-R2 전송"
+      }
+    },
+    {
+      "id": 95,
+      "ts": 1797495816817,
+      "slotId": 6,
+      "jobId": "job_mxralj3s_lj4f",
+      "taskId": "D-B-R2",
+      "level": "info",
+      "type": "task:sent",
+      "message": "슬롯 6(Grok)로 D-B-R2 전송"
+    },
+    {
+      "id": 96,
+      "ts": 1797495816818,
+      "slotId": 6,
+      "jobId": null,
+      "taskId": "D-B-R2",
+      "level": "info",
+      "type": "pane:state",
+      "message": "슬롯 6 상태 전이: SENDING → GENERATING (D-B-R2 응답 생성)",
+      "payload": {
+        "from": "SENDING",
+        "to": "GENERATING",
+        "reason": "D-B-R2 응답 생성"
+      }
+    },
+    {
+      "id": 97,
+      "ts": 1797495817097,
+      "slotId": 6,
+      "jobId": null,
+      "taskId": "D-B-R2",
+      "level": "info",
+      "type": "pane:state",
+      "message": "슬롯 6 상태 전이: GENERATING → EXTRACTING (D-B-R2 결과 추출)",
+      "payload": {
+        "from": "GENERATING",
+        "to": "EXTRACTING",
+        "reason": "D-B-R2 결과 추출"
+      }
+    },
+    {
+      "id": 98,
+      "ts": 1797495817102,
+      "slotId": 6,
+      "jobId": "job_mxralj3s_lj4f",
+      "taskId": "D-B-R2",
+      "level": "info",
+      "type": "task:done",
+      "message": "슬롯 6 D-B-R2 완료 (284ms)"
+    },
+    {
+      "id": 99,
+      "ts": 1797495817104,
+      "slotId": 6,
+      "jobId": null,
+      "taskId": null,
+      "level": "info",
+      "type": "pane:state",
+      "message": "슬롯 6 상태 전이: EXTRACTING → READY (D-B-R2 완료)",
+      "payload": {
+        "from": "EXTRACTING",
+        "to": "READY",
+        "reason": "D-B-R2 완료"
+      }
+    },
+    {
+      "id": 100,
+      "ts": 1797495817109,
+      "slotId": 3,
+      "jobId": null,
+      "taskId": "D-C-R2",
+      "level": "info",
+      "type": "pane:state",
+      "message": "슬롯 3 상태 전이: READY → SENDING (D-C-R2 전송)",
+      "payload": {
+        "from": "READY",
+        "to": "SENDING",
+        "reason": "D-C-R2 전송"
+      }
+    },
+    {
+      "id": 101,
+      "ts": 1797495817112,
+      "slotId": 3,
+      "jobId": "job_mxralj3s_lj4f",
+      "taskId": "D-C-R2",
+      "level": "info",
+      "type": "task:sent",
+      "message": "슬롯 3(Gemini)로 D-C-R2 전송"
+    },
+    {
+      "id": 102,
+      "ts": 1797495817113,
+      "slotId": 3,
+      "jobId": null,
+      "taskId": "D-C-R2",
+      "level": "info",
+      "type": "pane:state",
+      "message": "슬롯 3 상태 전이: SENDING → GENERATING (D-C-R2 응답 생성)",
+      "payload": {
+        "from": "SENDING",
+        "to": "GENERATING",
+        "reason": "D-C-R2 응답 생성"
+      }
+    },
+    {
+      "id": 103,
+      "ts": 1797495817397,
+      "slotId": 3,
+      "jobId": null,
+      "taskId": "D-C-R2",
+      "level": "info",
+      "type": "pane:state",
+      "message": "슬롯 3 상태 전이: GENERATING → EXTRACTING (D-C-R2 결과 추출)",
+      "payload": {
+        "from": "GENERATING",
+        "to": "EXTRACTING",
+        "reason": "D-C-R2 결과 추출"
+      }
+    },
+    {
+      "id": 104,
+      "ts": 1797495817402,
+      "slotId": 3,
+      "jobId": "job_mxralj3s_lj4f",
+      "taskId": "D-C-R2",
+      "level": "info",
+      "type": "task:done",
+      "message": "슬롯 3 D-C-R2 완료 (291ms)"
+    },
+    {
+      "id": 105,
+      "ts": 1797495817403,
+      "slotId": 3,
+      "jobId": null,
+      "taskId": null,
+      "level": "info",
+      "type": "pane:state",
+      "message": "슬롯 3 상태 전이: EXTRACTING → READY (D-C-R2 완료)",
+      "payload": {
+        "from": "EXTRACTING",
+        "to": "READY",
+        "reason": "D-C-R2 완료"
+      }
+    },
+    {
+      "id": 106,
+      "ts": 1797495817407,
+      "slotId": 2,
+      "jobId": null,
+      "taskId": "D-D-R2",
+      "level": "info",
+      "type": "pane:state",
+      "message": "슬롯 2 상태 전이: READY → SENDING (D-D-R2 전송)",
+      "payload": {
+        "from": "READY",
+        "to": "SENDING",
+        "reason": "D-D-R2 전송"
+      }
+    },
+    {
+      "id": 107,
+      "ts": 1797495817408,
+      "slotId": 2,
+      "jobId": "job_mxralj3s_lj4f",
+      "taskId": "D-D-R2",
+      "level": "info",
+      "type": "task:sent",
+      "message": "슬롯 2(Claude)로 D-D-R2 전송"
+    },
+    {
+      "id": 108,
+      "ts": 1797495817410,
+      "slotId": 2,
+      "jobId": null,
+      "taskId": "D-D-R2",
+      "level": "info",
+      "type": "pane:state",
+      "message": "슬롯 2 상태 전이: SENDING → GENERATING (D-D-R2 응답 생성)",
+      "payload": {
+        "from": "SENDING",
+        "to": "GENERATING",
+        "reason": "D-D-R2 응답 생성"
+      }
+    },
+    {
+      "id": 109,
+      "ts": 1797495817954,
+      "slotId": 2,
+      "jobId": null,
+      "taskId": "D-D-R2",
+      "level": "info",
+      "type": "pane:state",
+      "message": "슬롯 2 상태 전이: GENERATING → EXTRACTING (D-D-R2 결과 추출)",
+      "payload": {
+        "from": "GENERATING",
+        "to": "EXTRACTING",
+        "reason": "D-D-R2 결과 추출"
+      }
+    },
+    {
+      "id": 110,
+      "ts": 1797495817958,
+      "slotId": 2,
+      "jobId": "job_mxralj3s_lj4f",
+      "taskId": "D-D-R2",
+      "level": "info",
+      "type": "task:done",
+      "message": "슬롯 2 D-D-R2 완료 (548ms)"
+    },
+    {
+      "id": 111,
+      "ts": 1797495817960,
+      "slotId": 2,
+      "jobId": null,
+      "taskId": null,
+      "level": "info",
+      "type": "pane:state",
+      "message": "슬롯 2 상태 전이: EXTRACTING → READY (D-D-R2 완료)",
+      "payload": {
+        "from": "EXTRACTING",
+        "to": "READY",
+        "reason": "D-D-R2 완료"
+      }
+    },
+    {
+      "id": 112,
+      "ts": 1797495818003,
+      "slotId": 1,
+      "jobId": null,
+      "taskId": "D-EA-R2",
+      "level": "info",
+      "type": "pane:state",
+      "message": "슬롯 1 상태 전이: READY → SENDING (D-EA-R2 전송)",
+      "payload": {
+        "from": "READY",
+        "to": "SENDING",
+        "reason": "D-EA-R2 전송"
+      }
+    },
+    {
+      "id": 113,
+      "ts": 1797495818006,
+      "slotId": 1,
+      "jobId": "job_mxralj3s_lj4f",
+      "taskId": "D-EA-R2",
+      "level": "info",
+      "type": "task:sent",
+      "message": "슬롯 1(ChatGPT)로 D-EA-R2 전송"
+    },
+    {
+      "id": 114,
+      "ts": 1797495818013,
+      "slotId": 1,
+      "jobId": null,
+      "taskId": "D-EA-R2",
+      "level": "info",
+      "type": "pane:state",
+      "message": "슬롯 1 상태 전이: SENDING → GENERATING (D-EA-R2 응답 생성)",
+      "payload": {
+        "from": "SENDING",
+        "to": "GENERATING",
+        "reason": "D-EA-R2 응답 생성"
+      }
+    },
+    {
+      "id": 115,
+      "ts": 1797495818019,
+      "slotId": 6,
+      "jobId": null,
+      "taskId": "D-EB-R2",
+      "level": "info",
+      "type": "pane:state",
+      "message": "슬롯 6 상태 전이: READY → SENDING (D-EB-R2 전송)",
+      "payload": {
+        "from": "READY",
+        "to": "SENDING",
+        "reason": "D-EB-R2 전송"
+      }
+    },
+    {
+      "id": 116,
+      "ts": 1797495818022,
+      "slotId": 6,
+      "jobId": "job_mxralj3s_lj4f",
+      "taskId": "D-EB-R2",
+      "level": "info",
+      "type": "task:sent",
+      "message": "슬롯 6(Grok)로 D-EB-R2 전송"
+    },
+    {
+      "id": 117,
+      "ts": 1797495818024,
+      "slotId": 6,
+      "jobId": null,
+      "taskId": "D-EB-R2",
+      "level": "info",
+      "type": "pane:state",
+      "message": "슬롯 6 상태 전이: SENDING → GENERATING (D-EB-R2 응답 생성)",
+      "payload": {
+        "from": "SENDING",
+        "to": "GENERATING",
+        "reason": "D-EB-R2 응답 생성"
+      }
+    },
+    {
+      "id": 118,
+      "ts": 1797495818039,
+      "slotId": 3,
+      "jobId": null,
+      "taskId": "D-EC-R2",
+      "level": "info",
+      "type": "pane:state",
+      "message": "슬롯 3 상태 전이: READY → SENDING (D-EC-R2 전송)",
+      "payload": {
+        "from": "READY",
+        "to": "SENDING",
+        "reason": "D-EC-R2 전송"
+      }
+    },
+    {
+      "id": 119,
+      "ts": 1797495818042,
+      "slotId": 3,
+      "jobId": "job_mxralj3s_lj4f",
+      "taskId": "D-EC-R2",
+      "level": "info",
+      "type": "task:sent",
+      "message": "슬롯 3(Gemini)로 D-EC-R2 전송"
+    },
+    {
+      "id": 120,
+      "ts": 1797495818046,
+      "slotId": 3,
+      "jobId": null,
+      "taskId": "D-EC-R2",
+      "level": "info",
+      "type": "pane:state",
+      "message": "슬롯 3 상태 전이: SENDING → GENERATING (D-EC-R2 응답 생성)",
+      "payload": {
+        "from": "SENDING",
+        "to": "GENERATING",
+        "reason": "D-EC-R2 응답 생성"
+      }
+    },
+    {
+      "id": 121,
+      "ts": 1797495818050,
+      "slotId": 2,
+      "jobId": null,
+      "taskId": "D-ED-R2",
+      "level": "info",
+      "type": "pane:state",
+      "message": "슬롯 2 상태 전이: READY → SENDING (D-ED-R2 전송)",
+      "payload": {
+        "from": "READY",
+        "to": "SENDING",
+        "reason": "D-ED-R2 전송"
+      }
+    },
+    {
+      "id": 122,
+      "ts": 1797495818054,
+      "slotId": 2,
+      "jobId": "job_mxralj3s_lj4f",
+      "taskId": "D-ED-R2",
+      "level": "info",
+      "type": "task:sent",
+      "message": "슬롯 2(Claude)로 D-ED-R2 전송"
+    },
+    {
+      "id": 123,
+      "ts": 1797495818055,
+      "slotId": 2,
+      "jobId": null,
+      "taskId": "D-ED-R2",
+      "level": "info",
+      "type": "pane:state",
+      "message": "슬롯 2 상태 전이: SENDING → GENERATING (D-ED-R2 응답 생성)",
+      "payload": {
+        "from": "SENDING",
+        "to": "GENERATING",
+        "reason": "D-ED-R2 응답 생성"
+      }
+    },
+    {
+      "id": 124,
+      "ts": 1797495818298,
+      "slotId": 6,
+      "jobId": null,
+      "taskId": "D-EB-R2",
+      "level": "info",
+      "type": "pane:state",
+      "message": "슬롯 6 상태 전이: GENERATING → EXTRACTING (D-EB-R2 결과 추출)",
+      "payload": {
+        "from": "GENERATING",
+        "to": "EXTRACTING",
+        "reason": "D-EB-R2 결과 추출"
+      }
+    },
+    {
+      "id": 125,
+      "ts": 1797495818304,
+      "slotId": 6,
+      "jobId": "job_mxralj3s_lj4f",
+      "taskId": "D-EB-R2",
+      "level": "info",
+      "type": "task:done",
+      "message": "슬롯 6 D-EB-R2 완료 (283ms)"
+    },
+    {
+      "id": 126,
+      "ts": 1797495818307,
+      "slotId": 6,
+      "jobId": null,
+      "taskId": null,
+      "level": "info",
+      "type": "pane:state",
+      "message": "슬롯 6 상태 전이: EXTRACTING → READY (D-EB-R2 완료)",
+      "payload": {
+        "from": "EXTRACTING",
+        "to": "READY",
+        "reason": "D-EB-R2 완료"
+      }
+    },
+    {
+      "id": 127,
+      "ts": 1797495818312,
+      "slotId": 3,
+      "jobId": null,
+      "taskId": "D-EC-R2",
+      "level": "info",
+      "type": "pane:state",
+      "message": "슬롯 3 상태 전이: GENERATING → EXTRACTING (D-EC-R2 결과 추출)",
+      "payload": {
+        "from": "GENERATING",
+        "to": "EXTRACTING",
+        "reason": "D-EC-R2 결과 추출"
+      }
+    },
+    {
+      "id": 128,
+      "ts": 1797495818315,
+      "slotId": 3,
+      "jobId": "job_mxralj3s_lj4f",
+      "taskId": "D-EC-R2",
+      "level": "info",
+      "type": "task:done",
+      "message": "슬롯 3 D-EC-R2 완료 (274ms)"
+    },
+    {
+      "id": 129,
+      "ts": 1797495818316,
+      "slotId": 3,
+      "jobId": null,
+      "taskId": null,
+      "level": "info",
+      "type": "pane:state",
+      "message": "슬롯 3 상태 전이: EXTRACTING → READY (D-EC-R2 완료)",
+      "payload": {
+        "from": "EXTRACTING",
+        "to": "READY",
+        "reason": "D-EC-R2 완료"
+      }
+    },
+    {
+      "id": 130,
+      "ts": 1797495818415,
+      "slotId": 1,
+      "jobId": null,
+      "taskId": "D-EA-R2",
+      "level": "info",
+      "type": "pane:state",
+      "message": "슬롯 1 상태 전이: GENERATING → EXTRACTING (D-EA-R2 결과 추출)",
+      "payload": {
+        "from": "GENERATING",
+        "to": "EXTRACTING",
+        "reason": "D-EA-R2 결과 추출"
+      }
+    },
+    {
+      "id": 131,
+      "ts": 1797495818421,
+      "slotId": 1,
+      "jobId": "job_mxralj3s_lj4f",
+      "taskId": "D-EA-R2",
+      "level": "info",
+      "type": "task:done",
+      "message": "슬롯 1 D-EA-R2 완료 (415ms)"
+    },
+    {
+      "id": 132,
+      "ts": 1797495818423,
+      "slotId": 1,
+      "jobId": null,
+      "taskId": null,
+      "level": "info",
+      "type": "pane:state",
+      "message": "슬롯 1 상태 전이: EXTRACTING → READY (D-EA-R2 완료)",
+      "payload": {
+        "from": "EXTRACTING",
+        "to": "READY",
+        "reason": "D-EA-R2 완료"
+      }
+    },
+    {
+      "id": 133,
+      "ts": 1797495818639,
+      "slotId": 2,
+      "jobId": null,
+      "taskId": "D-ED-R2",
+      "level": "info",
+      "type": "pane:state",
+      "message": "슬롯 2 상태 전이: GENERATING → EXTRACTING (D-ED-R2 결과 추출)",
+      "payload": {
+        "from": "GENERATING",
+        "to": "EXTRACTING",
+        "reason": "D-ED-R2 결과 추출"
+      }
+    },
+    {
+      "id": 134,
+      "ts": 1797495818645,
+      "slotId": 2,
+      "jobId": "job_mxralj3s_lj4f",
+      "taskId": "D-ED-R2",
+      "level": "info",
+      "type": "task:done",
+      "message": "슬롯 2 D-ED-R2 완료 (593ms)"
+    },
+    {
+      "id": 135,
+      "ts": 1797495818651,
+      "slotId": 2,
+      "jobId": null,
+      "taskId": null,
+      "level": "info",
+      "type": "pane:state",
+      "message": "슬롯 2 상태 전이: EXTRACTING → READY (D-ED-R2 완료)",
+      "payload": {
+        "from": "EXTRACTING",
+        "to": "READY",
+        "reason": "D-ED-R2 완료"
+      }
+    },
+    {
+      "id": 136,
+      "ts": 1797497403976,
+      "slotId": null,
+      "jobId": null,
+      "taskId": null,
+      "level": "info",
+      "type": "log",
+      "message": "전체 창 재배치 적용: 4+5 (주 모니터 FHD (1920×1080), gap=4px)"
+    },
+    {
+      "id": 137,
+      "ts": 1797497405683,
+      "slotId": null,
+      "jobId": null,
+      "taskId": null,
+      "level": "info",
+      "type": "log",
+      "message": "전체 창 재배치 적용: 1+8 (주 모니터 FHD (1920×1080), gap=4px)"
+    },
+    {
+      "id": 138,
+      "ts": 1797497973729,
+      "slotId": null,
+      "jobId": null,
+      "taskId": null,
+      "level": "info",
+      "type": "log",
+      "message": "전체 창 재배치 적용: 3x3 (주 모니터 FHD (1920×1080), gap=4px)"
+    },
+    {
+      "id": 139,
+      "ts": 1797497975596,
+      "slotId": 1,
+      "jobId": null,
+      "taskId": "PLAN-1",
+      "level": "info",
+      "type": "pane:state",
+      "message": "슬롯 1 상태 전이: READY → SENDING (PLAN-1 전송)",
+      "payload": {
+        "from": "READY",
+        "to": "SENDING",
+        "reason": "PLAN-1 전송"
+      }
+    },
+    {
+      "id": 140,
+      "ts": 1797497975598,
+      "slotId": 1,
+      "jobId": "job_mxrbvuhx_6zlp",
+      "taskId": "PLAN-1",
+      "level": "info",
+      "type": "task:sent",
+      "message": "슬롯 1(ChatGPT)로 PLAN-1 전송"
+    },
+    {
+      "id": 141,
+      "ts": 1797497975599,
+      "slotId": 1,
+      "jobId": null,
+      "taskId": "PLAN-1",
+      "level": "info",
+      "type": "pane:state",
+      "message": "슬롯 1 상태 전이: SENDING → GENERATING (PLAN-1 응답 생성)",
+      "payload": {
+        "from": "SENDING",
+        "to": "GENERATING",
+        "reason": "PLAN-1 응답 생성"
+      }
+    },
+    {
+      "id": 142,
+      "ts": 1797497976002,
+      "slotId": 1,
+      "jobId": null,
+      "taskId": "PLAN-1",
+      "level": "info",
+      "type": "pane:state",
+      "message": "슬롯 1 상태 전이: GENERATING → EXTRACTING (PLAN-1 결과 추출)",
+      "payload": {
+        "from": "GENERATING",
+        "to": "EXTRACTING",
+        "reason": "PLAN-1 결과 추출"
+      }
+    },
+    {
+      "id": 143,
+      "ts": 1797497976007,
+      "slotId": 1,
+      "jobId": "job_mxrbvuhx_6zlp",
+      "taskId": "PLAN-1",
+      "level": "info",
+      "type": "task:done",
+      "message": "슬롯 1 PLAN-1 완료 (409ms)"
+    },
+    {
+      "id": 144,
+      "ts": 1797497976008,
+      "slotId": 1,
+      "jobId": null,
+      "taskId": null,
+      "level": "info",
+      "type": "pane:state",
+      "message": "슬롯 1 상태 전이: EXTRACTING → READY (PLAN-1 완료)",
+      "payload": {
+        "from": "EXTRACTING",
+        "to": "READY",
+        "reason": "PLAN-1 완료"
+      }
+    },
+    {
+      "id": 145,
+      "ts": 1797497976016,
+      "slotId": 3,
+      "jobId": null,
+      "taskId": "T1",
+      "level": "info",
+      "type": "pane:state",
+      "message": "슬롯 3 상태 전이: READY → SENDING (T1 전송)",
+      "payload": {
+        "from": "READY",
+        "to": "SENDING",
+        "reason": "T1 전송"
+      }
+    },
+    {
+      "id": 146,
+      "ts": 1797497976019,
+      "slotId": 3,
+      "jobId": "job_mxrbvuhx_6zlp",
+      "taskId": "T1",
+      "level": "info",
+      "type": "task:sent",
+      "message": "슬롯 3(Gemini)로 T1 전송"
+    },
+    {
+      "id": 147,
+      "ts": 1797497976021,
+      "slotId": 3,
+      "jobId": null,
+      "taskId": "T1",
+      "level": "info",
+      "type": "pane:state",
+      "message": "슬롯 3 상태 전이: SENDING → GENERATING (T1 응답 생성)",
+      "payload": {
+        "from": "SENDING",
+        "to": "GENERATING",
+        "reason": "T1 응답 생성"
+      }
+    },
+    {
+      "id": 148,
+      "ts": 1797497976023,
+      "slotId": 4,
+      "jobId": null,
+      "taskId": "T2",
+      "level": "info",
+      "type": "pane:state",
+      "message": "슬롯 4 상태 전이: READY → SENDING (T2 전송)",
+      "payload": {
+        "from": "READY",
+        "to": "SENDING",
+        "reason": "T2 전송"
+      }
+    },
+    {
+      "id": 149,
+      "ts": 1797497976024,
+      "slotId": 4,
+      "jobId": "job_mxrbvuhx_6zlp",
+      "taskId": "T2",
+      "level": "info",
+      "type": "task:sent",
+      "message": "슬롯 4(Perplexity)로 T2 전송"
+    },
+    {
+      "id": 150,
+      "ts": 1797497976025,
+      "slotId": 4,
+      "jobId": null,
+      "taskId": "T2",
+      "level": "info",
+      "type": "pane:state",
+      "message": "슬롯 4 상태 전이: SENDING → GENERATING (T2 응답 생성)",
+      "payload": {
+        "from": "SENDING",
+        "to": "GENERATING",
+        "reason": "T2 응답 생성"
+      }
+    },
+    {
+      "id": 151,
+      "ts": 1797497976289,
+      "slotId": 3,
+      "jobId": null,
+      "taskId": "T1",
+      "level": "info",
+      "type": "pane:state",
+      "message": "슬롯 3 상태 전이: GENERATING → EXTRACTING (T1 결과 추출)",
+      "payload": {
+        "from": "GENERATING",
+        "to": "EXTRACTING",
+        "reason": "T1 결과 추출"
+      }
+    },
+    {
+      "id": 152,
+      "ts": 1797497976303,
+      "slotId": 3,
+      "jobId": "job_mxrbvuhx_6zlp",
+      "taskId": "T1",
+      "level": "info",
+      "type": "task:done",
+      "message": "슬롯 3 T1 완료 (283ms)"
+    },
+    {
+      "id": 153,
+      "ts": 1797497976306,
+      "slotId": 3,
+      "jobId": null,
+      "taskId": null,
+      "level": "info",
+      "type": "pane:state",
+      "message": "슬롯 3 상태 전이: EXTRACTING → READY (T1 완료)",
+      "payload": {
+        "from": "EXTRACTING",
+        "to": "READY",
+        "reason": "T1 완료"
+      }
+    },
+    {
+      "id": 154,
+      "ts": 1797497976428,
+      "slotId": 4,
+      "jobId": null,
+      "taskId": "T2",
+      "level": "info",
+      "type": "pane:state",
+      "message": "슬롯 4 상태 전이: GENERATING → EXTRACTING (T2 결과 추출)",
+      "payload": {
+        "from": "GENERATING",
+        "to": "EXTRACTING",
+        "reason": "T2 결과 추출"
+      }
+    },
+    {
+      "id": 155,
+      "ts": 1797497976434,
+      "slotId": 4,
+      "jobId": "job_mxrbvuhx_6zlp",
+      "taskId": "T2",
+      "level": "info",
+      "type": "task:done",
+      "message": "슬롯 4 T2 완료 (409ms)"
+    },
+    {
+      "id": 156,
+      "ts": 1797497976435,
+      "slotId": 4,
+      "jobId": null,
+      "taskId": null,
+      "level": "info",
+      "type": "pane:state",
+      "message": "슬롯 4 상태 전이: EXTRACTING → READY (T2 완료)",
+      "payload": {
+        "from": "EXTRACTING",
+        "to": "READY",
+        "reason": "T2 완료"
+      }
+    },
+    {
+      "id": 157,
+      "ts": 1797497976441,
+      "slotId": 2,
+      "jobId": null,
+      "taskId": "T3",
+      "level": "info",
+      "type": "pane:state",
+      "message": "슬롯 2 상태 전이: READY → SENDING (T3 전송)",
+      "payload": {
+        "from": "READY",
+        "to": "SENDING",
+        "reason": "T3 전송"
+      }
+    },
+    {
+      "id": 158,
+      "ts": 1797497976444,
+      "slotId": 2,
+      "jobId": "job_mxrbvuhx_6zlp",
+      "taskId": "T3",
+      "level": "info",
+      "type": "task:sent",
+      "message": "슬롯 2(Claude)로 T3 전송"
+    },
+    {
+      "id": 159,
+      "ts": 1797497976445,
+      "slotId": 2,
+      "jobId": null,
+      "taskId": "T3",
+      "level": "info",
+      "type": "pane:state",
+      "message": "슬롯 2 상태 전이: SENDING → GENERATING (T3 응답 생성)",
+      "payload": {
+        "from": "SENDING",
+        "to": "GENERATING",
+        "reason": "T3 응답 생성"
+      }
+    },
+    {
+      "id": 160,
+      "ts": 1797497976987,
+      "slotId": 2,
+      "jobId": null,
+      "taskId": "T3",
+      "level": "info",
+      "type": "pane:state",
+      "message": "슬롯 2 상태 전이: GENERATING → EXTRACTING (T3 결과 추출)",
+      "payload": {
+        "from": "GENERATING",
+        "to": "EXTRACTING",
+        "reason": "T3 결과 추출"
+      }
+    },
+    {
+      "id": 161,
+      "ts": 1797497976991,
+      "slotId": 2,
+      "jobId": "job_mxrbvuhx_6zlp",
+      "taskId": "T3",
+      "level": "info",
+      "type": "task:done",
+      "message": "슬롯 2 T3 완료 (548ms)"
+    },
+    {
+      "id": 162,
+      "ts": 1797497976993,
+      "slotId": 2,
+      "jobId": null,
+      "taskId": null,
+      "level": "info",
+      "type": "pane:state",
+      "message": "슬롯 2 상태 전이: EXTRACTING → READY (T3 완료)",
+      "payload": {
+        "from": "EXTRACTING",
+        "to": "READY",
+        "reason": "T3 완료"
+      }
+    },
+    {
+      "id": 163,
+      "ts": 1797497976998,
+      "slotId": 6,
+      "jobId": null,
+      "taskId": "T4",
+      "level": "info",
+      "type": "pane:state",
+      "message": "슬롯 6 상태 전이: READY → SENDING (T4 전송)",
+      "payload": {
+        "from": "READY",
+        "to": "SENDING",
+        "reason": "T4 전송"
+      }
+    },
+    {
+      "id": 164,
+      "ts": 1797497976999,
+      "slotId": 6,
+      "jobId": "job_mxrbvuhx_6zlp",
+      "taskId": "T4",
+      "level": "info",
+      "type": "task:sent",
+      "message": "슬롯 6(Grok)로 T4 전송"
+    },
+    {
+      "id": 165,
+      "ts": 1797497977001,
+      "slotId": 6,
+      "jobId": null,
+      "taskId": "T4",
+      "level": "info",
+      "type": "pane:state",
+      "message": "슬롯 6 상태 전이: SENDING → GENERATING (T4 응답 생성)",
+      "payload": {
+        "from": "SENDING",
+        "to": "GENERATING",
+        "reason": "T4 응답 생성"
+      }
+    },
+    {
+      "id": 166,
+      "ts": 1797497977005,
+      "slotId": 3,
+      "jobId": null,
+      "taskId": "T5",
+      "level": "info",
+      "type": "pane:state",
+      "message": "슬롯 3 상태 전이: READY → SENDING (T5 전송)",
+      "payload": {
+        "from": "READY",
+        "to": "SENDING",
+        "reason": "T5 전송"
+      }
+    },
+    {
+      "id": 167,
+      "ts": 1797497977006,
+      "slotId": 3,
+      "jobId": "job_mxrbvuhx_6zlp",
+      "taskId": "T5",
+      "level": "info",
+      "type": "task:sent",
+      "message": "슬롯 3(Gemini)로 T5 전송"
+    },
+    {
+      "id": 168,
+      "ts": 1797497977007,
+      "slotId": 3,
+      "jobId": null,
+      "taskId": "T5",
+      "level": "info",
+      "type": "pane:state",
+      "message": "슬롯 3 상태 전이: SENDING → GENERATING (T5 응답 생성)",
+      "payload": {
+        "from": "SENDING",
+        "to": "GENERATING",
+        "reason": "T5 응답 생성"
+      }
+    },
+    {
+      "id": 169,
+      "ts": 1797497977299,
+      "slotId": 6,
+      "jobId": null,
+      "taskId": "T4",
+      "level": "info",
+      "type": "pane:state",
+      "message": "슬롯 6 상태 전이: GENERATING → EXTRACTING (T4 결과 추출)",
+      "payload": {
+        "from": "GENERATING",
+        "to": "EXTRACTING",
+        "reason": "T4 결과 추출"
+      }
+    },
+    {
+      "id": 170,
+      "ts": 1797497977310,
+      "slotId": 6,
+      "jobId": "job_mxrbvuhx_6zlp",
+      "taskId": "T4",
+      "level": "info",
+      "type": "task:done",
+      "message": "슬롯 6 T4 완료 (309ms)"
+    },
+    {
+      "id": 171,
+      "ts": 1797497977315,
+      "slotId": 6,
+      "jobId": null,
+      "taskId": null,
+      "level": "info",
+      "type": "pane:state",
+      "message": "슬롯 6 상태 전이: EXTRACTING → READY (T4 완료)",
+      "payload": {
+        "from": "EXTRACTING",
+        "to": "READY",
+        "reason": "T4 완료"
+      }
+    },
+    {
+      "id": 172,
+      "ts": 1797497977324,
+      "slotId": 3,
+      "jobId": null,
+      "taskId": "T5",
+      "level": "info",
+      "type": "pane:state",
+      "message": "슬롯 3 상태 전이: GENERATING → EXTRACTING (T5 결과 추출)",
+      "payload": {
+        "from": "GENERATING",
+        "to": "EXTRACTING",
+        "reason": "T5 결과 추출"
+      }
+    },
+    {
+      "id": 173,
+      "ts": 1797497977328,
+      "slotId": 3,
+      "jobId": "job_mxrbvuhx_6zlp",
+      "taskId": "T5",
+      "level": "info",
+      "type": "task:done",
+      "message": "슬롯 3 T5 완료 (321ms)"
+    },
+    {
+      "id": 174,
+      "ts": 1797497977332,
+      "slotId": 3,
+      "jobId": null,
+      "taskId": null,
+      "level": "info",
+      "type": "pane:state",
+      "message": "슬롯 3 상태 전이: EXTRACTING → READY (T5 완료)",
+      "payload": {
+        "from": "EXTRACTING",
+        "to": "READY",
+        "reason": "T5 완료"
+      }
+    },
+    {
+      "id": 175,
+      "ts": 1797497977344,
+      "slotId": 1,
+      "jobId": null,
+      "taskId": "MERGE",
+      "level": "info",
+      "type": "pane:state",
+      "message": "슬롯 1 상태 전이: READY → SENDING (MERGE 전송)",
+      "payload": {
+        "from": "READY",
+        "to": "SENDING",
+        "reason": "MERGE 전송"
+      }
+    },
+    {
+      "id": 176,
+      "ts": 1797497977346,
+      "slotId": 1,
+      "jobId": "job_mxrbvuhx_6zlp",
+      "taskId": "MERGE",
+      "level": "info",
+      "type": "task:sent",
+      "message": "슬롯 1(ChatGPT)로 MERGE 전송"
+    },
+    {
+      "id": 177,
+      "ts": 1797497977347,
+      "slotId": 1,
+      "jobId": null,
+      "taskId": "MERGE",
+      "level": "info",
+      "type": "pane:state",
+      "message": "슬롯 1 상태 전이: SENDING → GENERATING (MERGE 응답 생성)",
+      "payload": {
+        "from": "SENDING",
+        "to": "GENERATING",
+        "reason": "MERGE 응답 생성"
+      }
+    },
+    {
+      "id": 178,
+      "ts": 1797497977752,
+      "slotId": 1,
+      "jobId": null,
+      "taskId": "MERGE",
+      "level": "info",
+      "type": "pane:state",
+      "message": "슬롯 1 상태 전이: GENERATING → EXTRACTING (MERGE 결과 추출)",
+      "payload": {
+        "from": "GENERATING",
+        "to": "EXTRACTING",
+        "reason": "MERGE 결과 추출"
+      }
+    },
+    {
+      "id": 179,
+      "ts": 1797497977763,
+      "slotId": 1,
+      "jobId": "job_mxrbvuhx_6zlp",
+      "taskId": "MERGE",
+      "level": "info",
+      "type": "task:done",
+      "message": "슬롯 1 MERGE 완료 (418ms)"
+    },
+    {
+      "id": 180,
+      "ts": 1797497977765,
+      "slotId": 1,
+      "jobId": null,
+      "taskId": null,
+      "level": "info",
+      "type": "pane:state",
+      "message": "슬롯 1 상태 전이: EXTRACTING → READY (MERGE 완료)",
+      "payload": {
+        "from": "EXTRACTING",
+        "to": "READY",
+        "reason": "MERGE 완료"
+      }
+    },
+    {
+      "id": 181,
+      "ts": 1797502111655,
+      "slotId": 1,
+      "jobId": null,
+      "taskId": "PLAN-1",
+      "level": "info",
+      "type": "pane:state",
+      "message": "슬롯 1 상태 전이: READY → SENDING (PLAN-1 전송)",
+      "payload": {
+        "from": "READY",
+        "to": "SENDING",
+        "reason": "PLAN-1 전송"
+      }
+    },
+    {
+      "id": 182,
+      "ts": 1797502111656,
+      "slotId": 1,
+      "jobId": "job_mxrechwi_9aml",
+      "taskId": "PLAN-1",
+      "level": "info",
+      "type": "task:sent",
+      "message": "슬롯 1(ChatGPT)로 PLAN-1 전송"
+    },
+    {
+      "id": 183,
+      "ts": 1797502111658,
+      "slotId": 1,
+      "jobId": null,
+      "taskId": "PLAN-1",
+      "level": "info",
+      "type": "pane:state",
+      "message": "슬롯 1 상태 전이: SENDING → GENERATING (PLAN-1 응답 생성)",
+      "payload": {
+        "from": "SENDING",
+        "to": "GENERATING",
+        "reason": "PLAN-1 응답 생성"
+      }
+    },
+    {
+      "id": 184,
+      "ts": 1797502112060,
+      "slotId": 1,
+      "jobId": null,
+      "taskId": "PLAN-1",
+      "level": "info",
+      "type": "pane:state",
+      "message": "슬롯 1 상태 전이: GENERATING → EXTRACTING (PLAN-1 결과 추출)",
+      "payload": {
+        "from": "GENERATING",
+        "to": "EXTRACTING",
+        "reason": "PLAN-1 결과 추출"
+      }
+    },
+    {
+      "id": 185,
+      "ts": 1797502112064,
+      "slotId": 1,
+      "jobId": "job_mxrechwi_9aml",
+      "taskId": "PLAN-1",
+      "level": "info",
+      "type": "task:done",
+      "message": "슬롯 1 PLAN-1 완료 (407ms)"
+    },
+    {
+      "id": 186,
+      "ts": 1797502112065,
+      "slotId": 1,
+      "jobId": null,
+      "taskId": null,
+      "level": "info",
+      "type": "pane:state",
+      "message": "슬롯 1 상태 전이: EXTRACTING → READY (PLAN-1 완료)",
+      "payload": {
+        "from": "EXTRACTING",
+        "to": "READY",
+        "reason": "PLAN-1 완료"
+      }
+    },
+    {
+      "id": 187,
+      "ts": 1797502112079,
+      "slotId": 3,
+      "jobId": null,
+      "taskId": "T1",
+      "level": "info",
+      "type": "pane:state",
+      "message": "슬롯 3 상태 전이: READY → SENDING (T1 전송)",
+      "payload": {
+        "from": "READY",
+        "to": "SENDING",
+        "reason": "T1 전송"
+      }
+    },
+    {
+      "id": 188,
+      "ts": 1797502112082,
+      "slotId": 3,
+      "jobId": "job_mxrechwi_9aml",
+      "taskId": "T1",
+      "level": "info",
+      "type": "task:sent",
+      "message": "슬롯 3(Gemini)로 T1 전송"
+    },
+    {
+      "id": 189,
+      "ts": 1797502112084,
+      "slotId": 3,
+      "jobId": null,
+      "taskId": "T1",
+      "level": "info",
+      "type": "pane:state",
+      "message": "슬롯 3 상태 전이: SENDING → GENERATING (T1 응답 생성)",
+      "payload": {
+        "from": "SENDING",
+        "to": "GENERATING",
+        "reason": "T1 응답 생성"
+      }
+    },
+    {
+      "id": 190,
+      "ts": 1797502112088,
+      "slotId": 4,
+      "jobId": null,
+      "taskId": "T2",
+      "level": "info",
+      "type": "pane:state",
+      "message": "슬롯 4 상태 전이: READY → SENDING (T2 전송)",
+      "payload": {
+        "from": "READY",
+        "to": "SENDING",
+        "reason": "T2 전송"
+      }
+    },
+    {
+      "id": 191,
+      "ts": 1797502112090,
+      "slotId": 4,
+      "jobId": "job_mxrechwi_9aml",
+      "taskId": "T2",
+      "level": "info",
+      "type": "task:sent",
+      "message": "슬롯 4(Perplexity)로 T2 전송"
+    },
+    {
+      "id": 192,
+      "ts": 1797502112091,
+      "slotId": 4,
+      "jobId": null,
+      "taskId": "T2",
+      "level": "info",
+      "type": "pane:state",
+      "message": "슬롯 4 상태 전이: SENDING → GENERATING (T2 응답 생성)",
+      "payload": {
+        "from": "SENDING",
+        "to": "GENERATING",
+        "reason": "T2 응답 생성"
+      }
+    },
+    {
+      "id": 193,
+      "ts": 1797502112346,
+      "slotId": 3,
+      "jobId": null,
+      "taskId": "T1",
+      "level": "info",
+      "type": "pane:state",
+      "message": "슬롯 3 상태 전이: GENERATING → EXTRACTING (T1 결과 추출)",
+      "payload": {
+        "from": "GENERATING",
+        "to": "EXTRACTING",
+        "reason": "T1 결과 추출"
+      }
+    },
+    {
+      "id": 194,
+      "ts": 1797502112351,
+      "slotId": 3,
+      "jobId": "job_mxrechwi_9aml",
+      "taskId": "T1",
+      "level": "info",
+      "type": "task:done",
+      "message": "슬롯 3 T1 완료 (270ms)"
+    },
+    {
+      "id": 195,
+      "ts": 1797502112353,
+      "slotId": 3,
+      "jobId": null,
+      "taskId": null,
+      "level": "info",
+      "type": "pane:state",
+      "message": "슬롯 3 상태 전이: EXTRACTING → READY (T1 완료)",
+      "payload": {
+        "from": "EXTRACTING",
+        "to": "READY",
+        "reason": "T1 완료"
+      }
+    },
+    {
+      "id": 196,
+      "ts": 1797502112494,
+      "slotId": 4,
+      "jobId": null,
+      "taskId": "T2",
+      "level": "info",
+      "type": "pane:state",
+      "message": "슬롯 4 상태 전이: GENERATING → EXTRACTING (T2 결과 추출)",
+      "payload": {
+        "from": "GENERATING",
+        "to": "EXTRACTING",
+        "reason": "T2 결과 추출"
+      }
+    },
+    {
+      "id": 197,
+      "ts": 1797502112499,
+      "slotId": 4,
+      "jobId": "job_mxrechwi_9aml",
+      "taskId": "T2",
+      "level": "info",
+      "type": "task:done",
+      "message": "슬롯 4 T2 완료 (409ms)"
+    },
+    {
+      "id": 198,
+      "ts": 1797502112500,
+      "slotId": 4,
+      "jobId": null,
+      "taskId": null,
+      "level": "info",
+      "type": "pane:state",
+      "message": "슬롯 4 상태 전이: EXTRACTING → READY (T2 완료)",
+      "payload": {
+        "from": "EXTRACTING",
+        "to": "READY",
+        "reason": "T2 완료"
+      }
+    },
+    {
+      "id": 199,
+      "ts": 1797502112505,
+      "slotId": 2,
+      "jobId": null,
+      "taskId": "T3",
+      "level": "info",
+      "type": "pane:state",
+      "message": "슬롯 2 상태 전이: READY → SENDING (T3 전송)",
+      "payload": {
+        "from": "READY",
+        "to": "SENDING",
+        "reason": "T3 전송"
+      }
+    },
+    {
+      "id": 200,
+      "ts": 1797502112508,
+      "slotId": 2,
+      "jobId": "job_mxrechwi_9aml",
+      "taskId": "T3",
+      "level": "info",
+      "type": "task:sent",
+      "message": "슬롯 2(Claude)로 T3 전송"
+    },
+    {
+      "id": 201,
+      "ts": 1797502112510,
+      "slotId": 2,
+      "jobId": null,
+      "taskId": "T3",
+      "level": "info",
+      "type": "pane:state",
+      "message": "슬롯 2 상태 전이: SENDING → GENERATING (T3 응답 생성)",
+      "payload": {
+        "from": "SENDING",
+        "to": "GENERATING",
+        "reason": "T3 응답 생성"
+      }
+    },
+    {
+      "id": 202,
+      "ts": 1797502113052,
+      "slotId": 2,
+      "jobId": null,
+      "taskId": "T3",
+      "level": "info",
+      "type": "pane:state",
+      "message": "슬롯 2 상태 전이: GENERATING → EXTRACTING (T3 결과 추출)",
+      "payload": {
+        "from": "GENERATING",
+        "to": "EXTRACTING",
+        "reason": "T3 결과 추출"
+      }
+    },
+    {
+      "id": 203,
+      "ts": 1797502113059,
+      "slotId": 2,
+      "jobId": "job_mxrechwi_9aml",
+      "taskId": "T3",
+      "level": "info",
+      "type": "task:done",
+      "message": "슬롯 2 T3 완료 (551ms)"
+    },
+    {
+      "id": 204,
+      "ts": 1797502113063,
+      "slotId": 2,
+      "jobId": null,
+      "taskId": null,
+      "level": "info",
+      "type": "pane:state",
+      "message": "슬롯 2 상태 전이: EXTRACTING → READY (T3 완료)",
+      "payload": {
+        "from": "EXTRACTING",
+        "to": "READY",
+        "reason": "T3 완료"
+      }
+    },
+    {
+      "id": 205,
+      "ts": 1797502113075,
+      "slotId": 6,
+      "jobId": null,
+      "taskId": "T4",
+      "level": "info",
+      "type": "pane:state",
+      "message": "슬롯 6 상태 전이: READY → SENDING (T4 전송)",
+      "payload": {
+        "from": "READY",
+        "to": "SENDING",
+        "reason": "T4 전송"
+      }
+    },
+    {
+      "id": 206,
+      "ts": 1797502113078,
+      "slotId": 6,
+      "jobId": "job_mxrechwi_9aml",
+      "taskId": "T4",
+      "level": "info",
+      "type": "task:sent",
+      "message": "슬롯 6(Grok)로 T4 전송"
+    },
+    {
+      "id": 207,
+      "ts": 1797502113085,
+      "slotId": 6,
+      "jobId": null,
+      "taskId": "T4",
+      "level": "info",
+      "type": "pane:state",
+      "message": "슬롯 6 상태 전이: SENDING → GENERATING (T4 응답 생성)",
+      "payload": {
+        "from": "SENDING",
+        "to": "GENERATING",
+        "reason": "T4 응답 생성"
+      }
+    },
+    {
+      "id": 208,
+      "ts": 1797502113101,
+      "slotId": 3,
+      "jobId": null,
+      "taskId": "T5",
+      "level": "info",
+      "type": "pane:state",
+      "message": "슬롯 3 상태 전이: READY → SENDING (T5 전송)",
+      "payload": {
+        "from": "READY",
+        "to": "SENDING",
+        "reason": "T5 전송"
+      }
+    },
+    {
+      "id": 209,
+      "ts": 1797502113107,
+      "slotId": 3,
+      "jobId": "job_mxrechwi_9aml",
+      "taskId": "T5",
+      "level": "info",
+      "type": "task:sent",
+      "message": "슬롯 3(Gemini)로 T5 전송"
+    },
+    {
+      "id": 210,
+      "ts": 1797502113109,
+      "slotId": 3,
+      "jobId": null,
+      "taskId": "T5",
+      "level": "info",
+      "type": "pane:state",
+      "message": "슬롯 3 상태 전이: SENDING → GENERATING (T5 응답 생성)",
+      "payload": {
+        "from": "SENDING",
+        "to": "GENERATING",
+        "reason": "T5 응답 생성"
+      }
+    },
+    {
+      "id": 211,
+      "ts": 1797502113348,
+      "slotId": 6,
+      "jobId": null,
+      "taskId": "T4",
+      "level": "info",
+      "type": "pane:state",
+      "message": "슬롯 6 상태 전이: GENERATING → EXTRACTING (T4 결과 추출)",
+      "payload": {
+        "from": "GENERATING",
+        "to": "EXTRACTING",
+        "reason": "T4 결과 추출"
+      }
+    },
+    {
+      "id": 212,
+      "ts": 1797502113351,
+      "slotId": 6,
+      "jobId": "job_mxrechwi_9aml",
+      "taskId": "T4",
+      "level": "info",
+      "type": "task:done",
+      "message": "슬롯 6 T4 완료 (275ms)"
+    },
+    {
+      "id": 213,
+      "ts": 1797502113352,
+      "slotId": 6,
+      "jobId": null,
+      "taskId": null,
+      "level": "info",
+      "type": "pane:state",
+      "message": "슬롯 6 상태 전이: EXTRACTING → READY (T4 완료)",
+      "payload": {
+        "from": "EXTRACTING",
+        "to": "READY",
+        "reason": "T4 완료"
+      }
+    },
+    {
+      "id": 214,
+      "ts": 1797502113375,
+      "slotId": 3,
+      "jobId": null,
+      "taskId": "T5",
+      "level": "info",
+      "type": "pane:state",
+      "message": "슬롯 3 상태 전이: GENERATING → EXTRACTING (T5 결과 추출)",
+      "payload": {
+        "from": "GENERATING",
+        "to": "EXTRACTING",
+        "reason": "T5 결과 추출"
+      }
+    },
+    {
+      "id": 215,
+      "ts": 1797502113379,
+      "slotId": 3,
+      "jobId": "job_mxrechwi_9aml",
+      "taskId": "T5",
+      "level": "info",
+      "type": "task:done",
+      "message": "슬롯 3 T5 완료 (276ms)"
+    },
+    {
+      "id": 216,
+      "ts": 1797502113381,
+      "slotId": 3,
+      "jobId": null,
+      "taskId": null,
+      "level": "info",
+      "type": "pane:state",
+      "message": "슬롯 3 상태 전이: EXTRACTING → READY (T5 완료)",
+      "payload": {
+        "from": "EXTRACTING",
+        "to": "READY",
+        "reason": "T5 완료"
+      }
+    },
+    {
+      "id": 217,
+      "ts": 1797502113386,
+      "slotId": 1,
+      "jobId": null,
+      "taskId": "MERGE",
+      "level": "info",
+      "type": "pane:state",
+      "message": "슬롯 1 상태 전이: READY → SENDING (MERGE 전송)",
+      "payload": {
+        "from": "READY",
+        "to": "SENDING",
+        "reason": "MERGE 전송"
+      }
+    },
+    {
+      "id": 218,
+      "ts": 1797502113389,
+      "slotId": 1,
+      "jobId": "job_mxrechwi_9aml",
+      "taskId": "MERGE",
+      "level": "info",
+      "type": "task:sent",
+      "message": "슬롯 1(ChatGPT)로 MERGE 전송"
+    },
+    {
+      "id": 219,
+      "ts": 1797502113391,
+      "slotId": 1,
+      "jobId": null,
+      "taskId": "MERGE",
+      "level": "info",
+      "type": "pane:state",
+      "message": "슬롯 1 상태 전이: SENDING → GENERATING (MERGE 응답 생성)",
+      "payload": {
+        "from": "SENDING",
+        "to": "GENERATING",
+        "reason": "MERGE 응답 생성"
+      }
+    },
+    {
+      "id": 220,
+      "ts": 1797502113795,
+      "slotId": 1,
+      "jobId": null,
+      "taskId": "MERGE",
+      "level": "info",
+      "type": "pane:state",
+      "message": "슬롯 1 상태 전이: GENERATING → EXTRACTING (MERGE 결과 추출)",
+      "payload": {
+        "from": "GENERATING",
+        "to": "EXTRACTING",
+        "reason": "MERGE 결과 추출"
+      }
+    },
+    {
+      "id": 221,
+      "ts": 1797502113800,
+      "slotId": 1,
+      "jobId": "job_mxrechwi_9aml",
+      "taskId": "MERGE",
+      "level": "info",
+      "type": "task:done",
+      "message": "슬롯 1 MERGE 완료 (412ms)"
+    },
+    {
+      "id": 222,
+      "ts": 1797502113802,
+      "slotId": 1,
+      "jobId": null,
+      "taskId": null,
+      "level": "info",
+      "type": "pane:state",
+      "message": "슬롯 1 상태 전이: EXTRACTING → READY (MERGE 완료)",
+      "payload": {
+        "from": "EXTRACTING",
+        "to": "READY",
+        "reason": "MERGE 완료"
+      }
+    },
+    {
+      "id": 223,
+      "ts": 1797502141589,
+      "slotId": 1,
+      "jobId": null,
+      "taskId": "PLAN-1",
+      "level": "info",
+      "type": "pane:state",
+      "message": "슬롯 1 상태 전이: READY → SENDING (PLAN-1 전송)",
+      "payload": {
+        "from": "READY",
+        "to": "SENDING",
+        "reason": "PLAN-1 전송"
+      }
+    },
+    {
+      "id": 224,
+      "ts": 1797502141591,
+      "slotId": 1,
+      "jobId": "job_mxred500_ul8g",
+      "taskId": "PLAN-1",
+      "level": "info",
+      "type": "task:sent",
+      "message": "슬롯 1(ChatGPT)로 PLAN-1 전송"
+    },
+    {
+      "id": 225,
+      "ts": 1797502141594,
+      "slotId": 1,
+      "jobId": null,
+      "taskId": "PLAN-1",
+      "level": "info",
+      "type": "pane:state",
+      "message": "슬롯 1 상태 전이: SENDING → GENERATING (PLAN-1 응답 생성)",
+      "payload": {
+        "from": "SENDING",
+        "to": "GENERATING",
+        "reason": "PLAN-1 응답 생성"
+      }
+    },
+    {
+      "id": 226,
+      "ts": 1797502141998,
+      "slotId": 1,
+      "jobId": null,
+      "taskId": "PLAN-1",
+      "level": "info",
+      "type": "pane:state",
+      "message": "슬롯 1 상태 전이: GENERATING → EXTRACTING (PLAN-1 결과 추출)",
+      "payload": {
+        "from": "GENERATING",
+        "to": "EXTRACTING",
+        "reason": "PLAN-1 결과 추출"
+      }
+    },
+    {
+      "id": 227,
+      "ts": 1797502142001,
+      "slotId": 1,
+      "jobId": "job_mxred500_ul8g",
+      "taskId": "PLAN-1",
+      "level": "info",
+      "type": "task:done",
+      "message": "슬롯 1 PLAN-1 완료 (411ms)"
+    },
+    {
+      "id": 228,
+      "ts": 1797502142003,
+      "slotId": 1,
+      "jobId": null,
+      "taskId": null,
+      "level": "info",
+      "type": "pane:state",
+      "message": "슬롯 1 상태 전이: EXTRACTING → READY (PLAN-1 완료)",
+      "payload": {
+        "from": "EXTRACTING",
+        "to": "READY",
+        "reason": "PLAN-1 완료"
+      }
+    },
+    {
+      "id": 229,
+      "ts": 1797502142009,
+      "slotId": 3,
+      "jobId": null,
+      "taskId": "T1",
+      "level": "info",
+      "type": "pane:state",
+      "message": "슬롯 3 상태 전이: READY → SENDING (T1 전송)",
+      "payload": {
+        "from": "READY",
+        "to": "SENDING",
+        "reason": "T1 전송"
+      }
+    },
+    {
+      "id": 230,
+      "ts": 1797502142010,
+      "slotId": 3,
+      "jobId": "job_mxred500_ul8g",
+      "taskId": "T1",
+      "level": "info",
+      "type": "task:sent",
+      "message": "슬롯 3(Gemini)로 T1 전송"
+    },
+    {
+      "id": 231,
+      "ts": 1797502142013,
+      "slotId": 3,
+      "jobId": null,
+      "taskId": "T1",
+      "level": "info",
+      "type": "pane:state",
+      "message": "슬롯 3 상태 전이: SENDING → GENERATING (T1 응답 생성)",
+      "payload": {
+        "from": "SENDING",
+        "to": "GENERATING",
+        "reason": "T1 응답 생성"
+      }
+    },
+    {
+      "id": 232,
+      "ts": 1797502142016,
+      "slotId": 4,
+      "jobId": null,
+      "taskId": "T2",
+      "level": "info",
+      "type": "pane:state",
+      "message": "슬롯 4 상태 전이: READY → SENDING (T2 전송)",
+      "payload": {
+        "from": "READY",
+        "to": "SENDING",
+        "reason": "T2 전송"
+      }
+    },
+    {
+      "id": 233,
+      "ts": 1797502142017,
+      "slotId": 4,
+      "jobId": "job_mxred500_ul8g",
+      "taskId": "T2",
+      "level": "info",
+      "type": "task:sent",
+      "message": "슬롯 4(Perplexity)로 T2 전송"
+    },
+    {
+      "id": 234,
+      "ts": 1797502142019,
+      "slotId": 4,
+      "jobId": null,
+      "taskId": "T2",
+      "level": "info",
+      "type": "pane:state",
+      "message": "슬롯 4 상태 전이: SENDING → GENERATING (T2 응답 생성)",
+      "payload": {
+        "from": "SENDING",
+        "to": "GENERATING",
+        "reason": "T2 응답 생성"
+      }
+    },
+    {
+      "id": 235,
+      "ts": 1797502142275,
+      "slotId": 3,
+      "jobId": null,
+      "taskId": "T1",
+      "level": "info",
+      "type": "pane:state",
+      "message": "슬롯 3 상태 전이: GENERATING → EXTRACTING (T1 결과 추출)",
+      "payload": {
+        "from": "GENERATING",
+        "to": "EXTRACTING",
+        "reason": "T1 결과 추출"
+      }
+    },
+    {
+      "id": 236,
+      "ts": 1797502142280,
+      "slotId": 3,
+      "jobId": "job_mxred500_ul8g",
+      "taskId": "T1",
+      "level": "info",
+      "type": "task:done",
+      "message": "슬롯 3 T1 완료 (268ms)"
+    },
+    {
+      "id": 237,
+      "ts": 1797502142282,
+      "slotId": 3,
+      "jobId": null,
+      "taskId": null,
+      "level": "info",
+      "type": "pane:state",
+      "message": "슬롯 3 상태 전이: EXTRACTING → READY (T1 완료)",
+      "payload": {
+        "from": "EXTRACTING",
+        "to": "READY",
+        "reason": "T1 완료"
+      }
+    },
+    {
+      "id": 238,
+      "ts": 1797502142423,
+      "slotId": 4,
+      "jobId": null,
+      "taskId": "T2",
+      "level": "info",
+      "type": "pane:state",
+      "message": "슬롯 4 상태 전이: GENERATING → EXTRACTING (T2 결과 추출)",
+      "payload": {
+        "from": "GENERATING",
+        "to": "EXTRACTING",
+        "reason": "T2 결과 추출"
+      }
+    },
+    {
+      "id": 239,
+      "ts": 1797502142428,
+      "slotId": 4,
+      "jobId": "job_mxred500_ul8g",
+      "taskId": "T2",
+      "level": "info",
+      "type": "task:done",
+      "message": "슬롯 4 T2 완료 (409ms)"
+    },
+    {
+      "id": 240,
+      "ts": 1797502142429,
+      "slotId": 4,
+      "jobId": null,
+      "taskId": null,
+      "level": "info",
+      "type": "pane:state",
+      "message": "슬롯 4 상태 전이: EXTRACTING → READY (T2 완료)",
+      "payload": {
+        "from": "EXTRACTING",
+        "to": "READY",
+        "reason": "T2 완료"
+      }
+    },
+    {
+      "id": 241,
+      "ts": 1797502142435,
+      "slotId": 2,
+      "jobId": null,
+      "taskId": "T3",
+      "level": "info",
+      "type": "pane:state",
+      "message": "슬롯 2 상태 전이: READY → SENDING (T3 전송)",
+      "payload": {
+        "from": "READY",
+        "to": "SENDING",
+        "reason": "T3 전송"
+      }
+    },
+    {
+      "id": 242,
+      "ts": 1797502142436,
+      "slotId": 2,
+      "jobId": "job_mxred500_ul8g",
+      "taskId": "T3",
+      "level": "info",
+      "type": "task:sent",
+      "message": "슬롯 2(Claude)로 T3 전송"
+    },
+    {
+      "id": 243,
+      "ts": 1797502142438,
+      "slotId": 2,
+      "jobId": null,
+      "taskId": "T3",
+      "level": "info",
+      "type": "pane:state",
+      "message": "슬롯 2 상태 전이: SENDING → GENERATING (T3 응답 생성)",
+      "payload": {
+        "from": "SENDING",
+        "to": "GENERATING",
+        "reason": "T3 응답 생성"
+      }
+    },
+    {
+      "id": 244,
+      "ts": 1797502142981,
+      "slotId": 2,
+      "jobId": null,
+      "taskId": "T3",
+      "level": "info",
+      "type": "pane:state",
+      "message": "슬롯 2 상태 전이: GENERATING → EXTRACTING (T3 결과 추출)",
+      "payload": {
+        "from": "GENERATING",
+        "to": "EXTRACTING",
+        "reason": "T3 결과 추출"
+      }
+    },
+    {
+      "id": 245,
+      "ts": 1797502142986,
+      "slotId": 2,
+      "jobId": "job_mxred500_ul8g",
+      "taskId": "T3",
+      "level": "info",
+      "type": "task:done",
+      "message": "슬롯 2 T3 완료 (549ms)"
+    },
+    {
+      "id": 246,
+      "ts": 1797502142987,
+      "slotId": 2,
+      "jobId": null,
+      "taskId": null,
+      "level": "info",
+      "type": "pane:state",
+      "message": "슬롯 2 상태 전이: EXTRACTING → READY (T3 완료)",
+      "payload": {
+        "from": "EXTRACTING",
+        "to": "READY",
+        "reason": "T3 완료"
+      }
+    },
+    {
+      "id": 247,
+      "ts": 1797502142994,
+      "slotId": 6,
+      "jobId": null,
+      "taskId": "T4",
+      "level": "info",
+      "type": "pane:state",
+      "message": "슬롯 6 상태 전이: READY → SENDING (T4 전송)",
+      "payload": {
+        "from": "READY",
+        "to": "SENDING",
+        "reason": "T4 전송"
+      }
+    },
+    {
+      "id": 248,
+      "ts": 1797502142995,
+      "slotId": 6,
+      "jobId": "job_mxred500_ul8g",
+      "taskId": "T4",
+      "level": "info",
+      "type": "task:sent",
+      "message": "슬롯 6(Grok)로 T4 전송"
+    },
+    {
+      "id": 249,
+      "ts": 1797502142997,
+      "slotId": 6,
+      "jobId": null,
+      "taskId": "T4",
+      "level": "info",
+      "type": "pane:state",
+      "message": "슬롯 6 상태 전이: SENDING → GENERATING (T4 응답 생성)",
+      "payload": {
+        "from": "SENDING",
+        "to": "GENERATING",
+        "reason": "T4 응답 생성"
+      }
+    },
+    {
+      "id": 250,
+      "ts": 1797502143002,
+      "slotId": 3,
+      "jobId": null,
+      "taskId": "T5",
+      "level": "info",
+      "type": "pane:state",
+      "message": "슬롯 3 상태 전이: READY → SENDING (T5 전송)",
+      "payload": {
+        "from": "READY",
+        "to": "SENDING",
+        "reason": "T5 전송"
+      }
+    },
+    {
+      "id": 251,
+      "ts": 1797502143003,
+      "slotId": 3,
+      "jobId": "job_mxred500_ul8g",
+      "taskId": "T5",
+      "level": "info",
+      "type": "task:sent",
+      "message": "슬롯 3(Gemini)로 T5 전송"
+    },
+    {
+      "id": 252,
+      "ts": 1797502143005,
+      "slotId": 3,
+      "jobId": null,
+      "taskId": "T5",
+      "level": "info",
+      "type": "pane:state",
+      "message": "슬롯 3 상태 전이: SENDING → GENERATING (T5 응답 생성)",
+      "payload": {
+        "from": "SENDING",
+        "to": "GENERATING",
+        "reason": "T5 응답 생성"
+      }
+    },
+    {
+      "id": 253,
+      "ts": 1797502143260,
+      "slotId": 6,
+      "jobId": null,
+      "taskId": "T4",
+      "level": "info",
+      "type": "pane:state",
+      "message": "슬롯 6 상태 전이: GENERATING → EXTRACTING (T4 결과 추출)",
+      "payload": {
+        "from": "GENERATING",
+        "to": "EXTRACTING",
+        "reason": "T4 결과 추출"
+      }
+    },
+    {
+      "id": 254,
+      "ts": 1797502143265,
+      "slotId": 6,
+      "jobId": "job_mxred500_ul8g",
+      "taskId": "T4",
+      "level": "info",
+      "type": "task:done",
+      "message": "슬롯 6 T4 완료 (269ms)"
+    },
+    {
+      "id": 255,
+      "ts": 1797502143268,
+      "slotId": 6,
+      "jobId": null,
+      "taskId": null,
+      "level": "info",
+      "type": "pane:state",
+      "message": "슬롯 6 상태 전이: EXTRACTING → READY (T4 완료)",
+      "payload": {
+        "from": "EXTRACTING",
+        "to": "READY",
+        "reason": "T4 완료"
+      }
+    },
+    {
+      "id": 256,
+      "ts": 1797502143273,
+      "slotId": 3,
+      "jobId": null,
+      "taskId": "T5",
+      "level": "info",
+      "type": "pane:state",
+      "message": "슬롯 3 상태 전이: GENERATING → EXTRACTING (T5 결과 추출)",
+      "payload": {
+        "from": "GENERATING",
+        "to": "EXTRACTING",
+        "reason": "T5 결과 추출"
+      }
+    },
+    {
+      "id": 257,
+      "ts": 1797502143276,
+      "slotId": 3,
+      "jobId": "job_mxred500_ul8g",
+      "taskId": "T5",
+      "level": "info",
+      "type": "task:done",
+      "message": "슬롯 3 T5 완료 (272ms)"
+    },
+    {
+      "id": 258,
+      "ts": 1797502143278,
+      "slotId": 3,
+      "jobId": null,
+      "taskId": null,
+      "level": "info",
+      "type": "pane:state",
+      "message": "슬롯 3 상태 전이: EXTRACTING → READY (T5 완료)",
+      "payload": {
+        "from": "EXTRACTING",
+        "to": "READY",
+        "reason": "T5 완료"
+      }
+    },
+    {
+      "id": 259,
+      "ts": 1797502143283,
+      "slotId": 1,
+      "jobId": null,
+      "taskId": "MERGE",
+      "level": "info",
+      "type": "pane:state",
+      "message": "슬롯 1 상태 전이: READY → SENDING (MERGE 전송)",
+      "payload": {
+        "from": "READY",
+        "to": "SENDING",
+        "reason": "MERGE 전송"
+      }
+    },
+    {
+      "id": 260,
+      "ts": 1797502143285,
+      "slotId": 1,
+      "jobId": "job_mxred500_ul8g",
+      "taskId": "MERGE",
+      "level": "info",
+      "type": "task:sent",
+      "message": "슬롯 1(ChatGPT)로 MERGE 전송"
+    },
+    {
+      "id": 261,
+      "ts": 1797502143287,
+      "slotId": 1,
+      "jobId": null,
+      "taskId": "MERGE",
+      "level": "info",
+      "type": "pane:state",
+      "message": "슬롯 1 상태 전이: SENDING → GENERATING (MERGE 응답 생성)",
+      "payload": {
+        "from": "SENDING",
+        "to": "GENERATING",
+        "reason": "MERGE 응답 생성"
+      }
+    },
+    {
+      "id": 262,
+      "ts": 1797502143689,
+      "slotId": 1,
+      "jobId": null,
+      "taskId": "MERGE",
+      "level": "info",
+      "type": "pane:state",
+      "message": "슬롯 1 상태 전이: GENERATING → EXTRACTING (MERGE 결과 추출)",
+      "payload": {
+        "from": "GENERATING",
+        "to": "EXTRACTING",
+        "reason": "MERGE 결과 추출"
+      }
+    },
+    {
+      "id": 263,
+      "ts": 1797502143696,
+      "slotId": 1,
+      "jobId": "job_mxred500_ul8g",
+      "taskId": "MERGE",
+      "level": "info",
+      "type": "task:done",
+      "message": "슬롯 1 MERGE 완료 (410ms)"
+    },
+    {
+      "id": 264,
+      "ts": 1797502143698,
+      "slotId": 1,
+      "jobId": null,
+      "taskId": null,
+      "level": "info",
+      "type": "pane:state",
+      "message": "슬롯 1 상태 전이: EXTRACTING → READY (MERGE 완료)",
+      "payload": {
+        "from": "EXTRACTING",
+        "to": "READY",
+        "reason": "MERGE 완료"
+      }
+    },
+    {
+      "id": 265,
+      "ts": 1797502258369,
+      "slotId": 1,
+      "jobId": null,
+      "taskId": null,
+      "level": "info",
+      "type": "pane:state",
+      "message": "슬롯 1 상태 전이: READY → OFFLINE (전체 종료)",
+      "payload": {
+        "from": "READY",
+        "to": "OFFLINE",
+        "reason": "전체 종료"
+      }
+    },
+    {
+      "id": 266,
+      "ts": 1797502258372,
+      "slotId": 2,
+      "jobId": null,
+      "taskId": null,
+      "level": "info",
+      "type": "pane:state",
+      "message": "슬롯 2 상태 전이: READY → OFFLINE (전체 종료)",
+      "payload": {
+        "from": "READY",
+        "to": "OFFLINE",
+        "reason": "전체 종료"
+      }
+    },
+    {
+      "id": 267,
+      "ts": 1797502258375,
+      "slotId": 3,
+      "jobId": null,
+      "taskId": null,
+      "level": "info",
+      "type": "pane:state",
+      "message": "슬롯 3 상태 전이: READY → OFFLINE (전체 종료)",
+      "payload": {
+        "from": "READY",
+        "to": "OFFLINE",
+        "reason": "전체 종료"
+      }
+    },
+    {
+      "id": 268,
+      "ts": 1797502258377,
+      "slotId": 4,
+      "jobId": null,
+      "taskId": null,
+      "level": "info",
+      "type": "pane:state",
+      "message": "슬롯 4 상태 전이: READY → OFFLINE (전체 종료)",
+      "payload": {
+        "from": "READY",
+        "to": "OFFLINE",
+        "reason": "전체 종료"
+      }
+    },
+    {
+      "id": 269,
+      "ts": 1797502258379,
+      "slotId": 5,
+      "jobId": null,
+      "taskId": null,
+      "level": "info",
+      "type": "pane:state",
+      "message": "슬롯 5 상태 전이: READY → OFFLINE (전체 종료)",
+      "payload": {
+        "from": "READY",
+        "to": "OFFLINE",
+        "reason": "전체 종료"
+      }
+    },
+    {
+      "id": 270,
+      "ts": 1797502258381,
+      "slotId": 6,
+      "jobId": null,
+      "taskId": null,
+      "level": "info",
+      "type": "pane:state",
+      "message": "슬롯 6 상태 전이: READY → OFFLINE (전체 종료)",
+      "payload": {
+        "from": "READY",
+        "to": "OFFLINE",
+        "reason": "전체 종료"
+      }
+    },
+    {
+      "id": 271,
+      "ts": 1797502258383,
+      "slotId": 7,
+      "jobId": null,
+      "taskId": null,
+      "level": "info",
+      "type": "pane:state",
+      "message": "슬롯 7 상태 전이: READY → OFFLINE (전체 종료)",
+      "payload": {
+        "from": "READY",
+        "to": "OFFLINE",
+        "reason": "전체 종료"
+      }
+    },
+    {
+      "id": 272,
+      "ts": 1797502258385,
+      "slotId": 8,
+      "jobId": null,
+      "taskId": null,
+      "level": "info",
+      "type": "pane:state",
+      "message": "슬롯 8 상태 전이: READY → OFFLINE (전체 종료)",
+      "payload": {
+        "from": "READY",
+        "to": "OFFLINE",
+        "reason": "전체 종료"
+      }
+    },
+    {
+      "id": 273,
+      "ts": 1797502258387,
+      "slotId": 9,
+      "jobId": null,
+      "taskId": null,
+      "level": "info",
+      "type": "pane:state",
+      "message": "슬롯 9 상태 전이: READY → OFFLINE (전체 종료)",
+      "payload": {
+        "from": "READY",
+        "to": "OFFLINE",
+        "reason": "전체 종료"
+      }
+    },
+    {
+      "id": 274,
+      "ts": 1797502986917,
+      "slotId": 2,
+      "jobId": null,
+      "taskId": null,
+      "level": "warn",
+      "type": "pane:state",
+      "message": "슬롯 2 상태 전이: READY → LOGIN_REQUIRED (계정 로그인 대기)",
+      "payload": {
+        "from": "READY",
+        "to": "LOGIN_REQUIRED",
+        "reason": "계정 로그인 대기"
+      }
+    },
+    {
+      "id": 275,
+      "ts": 1797502989708,
+      "slotId": null,
+      "jobId": null,
+      "taskId": null,
+      "level": "info",
+      "type": "log",
+      "message": "9개 슬롯 역할 편성이 일괄 적용되었습니다 (9개 에이전트 배정)."
+    },
+    {
+      "id": 276,
+      "ts": 1797502990444,
+      "slotId": null,
+      "jobId": null,
+      "taskId": null,
+      "level": "info",
+      "type": "log",
+      "message": "9개 슬롯 역할 편성이 일괄 적용되었습니다 (9개 에이전트 배정)."
+    },
+    {
+      "id": 277,
+      "ts": 1797502991265,
+      "slotId": 2,
+      "jobId": null,
+      "taskId": null,
+      "level": "info",
+      "type": "pane:state",
+      "message": "슬롯 2 상태 전이: LOGIN_REQUIRED → READY (계정 로그인 완료)",
+      "payload": {
+        "from": "LOGIN_REQUIRED",
+        "to": "READY",
+        "reason": "계정 로그인 완료"
+      }
+    },
+    {
+      "id": 278,
+      "ts": 1797502997023,
+      "slotId": 1,
+      "jobId": null,
+      "taskId": "PLAN-1",
+      "level": "info",
+      "type": "pane:state",
+      "message": "슬롯 1 상태 전이: READY → SENDING (PLAN-1 전송)",
+      "payload": {
+        "from": "READY",
+        "to": "SENDING",
+        "reason": "PLAN-1 전송"
+      }
+    },
+    {
+      "id": 279,
+      "ts": 1797502997027,
+      "slotId": 1,
+      "jobId": "job_mxrevh1r_kynd",
+      "taskId": "PLAN-1",
+      "level": "info",
+      "type": "task:sent",
+      "message": "슬롯 1(ChatGPT)로 PLAN-1 전송"
+    },
+    {
+      "id": 280,
+      "ts": 1797502997035,
+      "slotId": 1,
+      "jobId": null,
+      "taskId": "PLAN-1",
+      "level": "info",
+      "type": "pane:state",
+      "message": "슬롯 1 상태 전이: SENDING → GENERATING (PLAN-1 응답 생성)",
+      "payload": {
+        "from": "SENDING",
+        "to": "GENERATING",
+        "reason": "PLAN-1 응답 생성"
+      }
+    },
+    {
+      "id": 281,
+      "ts": 1797502997440,
+      "slotId": 1,
+      "jobId": null,
+      "taskId": "PLAN-1",
+      "level": "info",
+      "type": "pane:state",
+      "message": "슬롯 1 상태 전이: GENERATING → EXTRACTING (PLAN-1 결과 추출)",
+      "payload": {
+        "from": "GENERATING",
+        "to": "EXTRACTING",
+        "reason": "PLAN-1 결과 추출"
+      }
+    },
+    {
+      "id": 282,
+      "ts": 1797502997512,
+      "slotId": 1,
+      "jobId": "job_mxrevh1r_kynd",
+      "taskId": "PLAN-1",
+      "level": "info",
+      "type": "task:done",
+      "message": "슬롯 1 PLAN-1 완료 (421ms)"
+    },
+    {
+      "id": 283,
+      "ts": 1797502997518,
+      "slotId": 1,
+      "jobId": null,
+      "taskId": null,
+      "level": "info",
+      "type": "pane:state",
+      "message": "슬롯 1 상태 전이: EXTRACTING → READY (PLAN-1 완료)",
+      "payload": {
+        "from": "EXTRACTING",
+        "to": "READY",
+        "reason": "PLAN-1 완료"
+      }
+    },
+    {
+      "id": 284,
+      "ts": 1797502997554,
+      "slotId": 6,
+      "jobId": null,
+      "taskId": "T1",
+      "level": "info",
+      "type": "pane:state",
+      "message": "슬롯 6 상태 전이: READY → SENDING (T1 전송)",
+      "payload": {
+        "from": "READY",
+        "to": "SENDING",
+        "reason": "T1 전송"
+      }
+    },
+    {
+      "id": 285,
+      "ts": 1797502997557,
+      "slotId": 6,
+      "jobId": "job_mxrevh1r_kynd",
+      "taskId": "T1",
+      "level": "info",
+      "type": "task:sent",
+      "message": "슬롯 6(Grok)로 T1 전송"
+    },
+    {
+      "id": 286,
+      "ts": 1797502997600,
+      "slotId": 6,
+      "jobId": null,
+      "taskId": "T1",
+      "level": "info",
+      "type": "pane:state",
+      "message": "슬롯 6 상태 전이: SENDING → GENERATING (T1 응답 생성)",
+      "payload": {
+        "from": "SENDING",
+        "to": "GENERATING",
+        "reason": "T1 응답 생성"
+      }
+    },
+    {
+      "id": 287,
+      "ts": 1797502997618,
+      "slotId": 3,
+      "jobId": null,
+      "taskId": "T2",
+      "level": "info",
+      "type": "pane:state",
+      "message": "슬롯 3 상태 전이: READY → SENDING (T2 전송)",
+      "payload": {
+        "from": "READY",
+        "to": "SENDING",
+        "reason": "T2 전송"
+      }
+    },
+    {
+      "id": 288,
+      "ts": 1797502997628,
+      "slotId": 3,
+      "jobId": "job_mxrevh1r_kynd",
+      "taskId": "T2",
+      "level": "info",
+      "type": "task:sent",
+      "message": "슬롯 3(Gemini)로 T2 전송"
+    },
+    {
+      "id": 289,
+      "ts": 1797502997634,
+      "slotId": 3,
+      "jobId": null,
+      "taskId": "T2",
+      "level": "info",
+      "type": "pane:state",
+      "message": "슬롯 3 상태 전이: SENDING → GENERATING (T2 응답 생성)",
+      "payload": {
+        "from": "SENDING",
+        "to": "GENERATING",
+        "reason": "T2 응답 생성"
+      }
+    },
+    {
+      "id": 290,
+      "ts": 1797502997639,
+      "slotId": 9,
+      "jobId": null,
+      "taskId": "T4",
+      "level": "info",
+      "type": "pane:state",
+      "message": "슬롯 9 상태 전이: READY → SENDING (T4 전송)",
+      "payload": {
+        "from": "READY",
+        "to": "SENDING",
+        "reason": "T4 전송"
+      }
+    },
+    {
+      "id": 291,
+      "ts": 1797502997642,
+      "slotId": 9,
+      "jobId": "job_mxrevh1r_kynd",
+      "taskId": "T4",
+      "level": "info",
+      "type": "task:sent",
+      "message": "슬롯 9(ChatGPT)로 T4 전송"
+    },
+    {
+      "id": 292,
+      "ts": 1797502997646,
+      "slotId": 9,
+      "jobId": null,
+      "taskId": "T4",
+      "level": "info",
+      "type": "pane:state",
+      "message": "슬롯 9 상태 전이: SENDING → GENERATING (T4 응답 생성)",
+      "payload": {
+        "from": "SENDING",
+        "to": "GENERATING",
+        "reason": "T4 응답 생성"
+      }
+    },
+    {
+      "id": 293,
+      "ts": 1797502997660,
+      "slotId": 7,
+      "jobId": null,
+      "taskId": "T5",
+      "level": "info",
+      "type": "pane:state",
+      "message": "슬롯 7 상태 전이: READY → SENDING (T5 전송)",
+      "payload": {
+        "from": "READY",
+        "to": "SENDING",
+        "reason": "T5 전송"
+      }
+    },
+    {
+      "id": 294,
+      "ts": 1797502997699,
+      "slotId": 7,
+      "jobId": "job_mxrevh1r_kynd",
+      "taskId": "T5",
+      "level": "info",
+      "type": "task:sent",
+      "message": "슬롯 7(Copilot)로 T5 전송"
+    },
+    {
+      "id": 295,
+      "ts": 1797502997705,
+      "slotId": 7,
+      "jobId": null,
+      "taskId": "T5",
+      "level": "info",
+      "type": "pane:state",
+      "message": "슬롯 7 상태 전이: SENDING → GENERATING (T5 응답 생성)",
+      "payload": {
+        "from": "SENDING",
+        "to": "GENERATING",
+        "reason": "T5 응답 생성"
+      }
+    },
+    {
+      "id": 296,
+      "ts": 1797502997901,
+      "slotId": 6,
+      "jobId": null,
+      "taskId": "T1",
+      "level": "info",
+      "type": "pane:state",
+      "message": "슬롯 6 상태 전이: GENERATING → EXTRACTING (T1 결과 추출)",
+      "payload": {
+        "from": "GENERATING",
+        "to": "EXTRACTING",
+        "reason": "T1 결과 추출"
+      }
+    },
+    {
+      "id": 297,
+      "ts": 1797502997942,
+      "slotId": 6,
+      "jobId": "job_mxrevh1r_kynd",
+      "taskId": "T1",
+      "level": "info",
+      "type": "task:done",
+      "message": "슬롯 6 T1 완료 (358ms)"
+    },
+    {
+      "id": 298,
+      "ts": 1797502997952,
+      "slotId": 6,
+      "jobId": null,
+      "taskId": null,
+      "level": "info",
+      "type": "pane:state",
+      "message": "슬롯 6 상태 전이: EXTRACTING → READY (T1 완료)",
+      "payload": {
+        "from": "EXTRACTING",
+        "to": "READY",
+        "reason": "T1 완료"
+      }
+    },
+    {
+      "id": 299,
+      "ts": 1797502997964,
+      "slotId": 3,
+      "jobId": null,
+      "taskId": "T2",
+      "level": "info",
+      "type": "pane:state",
+      "message": "슬롯 3 상태 전이: GENERATING → EXTRACTING (T2 결과 추출)",
+      "payload": {
+        "from": "GENERATING",
+        "to": "EXTRACTING",
+        "reason": "T2 결과 추출"
+      }
+    },
+    {
+      "id": 300,
+      "ts": 1797502997969,
+      "slotId": 3,
+      "jobId": "job_mxrevh1r_kynd",
+      "taskId": "T2",
+      "level": "info",
+      "type": "task:done",
+      "message": "슬롯 3 T2 완료 (349ms)"
+    },
+    {
+      "id": 301,
+      "ts": 1797502998011,
+      "slotId": 3,
+      "jobId": null,
+      "taskId": null,
+      "level": "info",
+      "type": "pane:state",
+      "message": "슬롯 3 상태 전이: EXTRACTING → READY (T2 완료)",
+      "payload": {
+        "from": "EXTRACTING",
+        "to": "READY",
+        "reason": "T2 완료"
+      }
+    },
+    {
+      "id": 302,
+      "ts": 1797502998018,
+      "slotId": 9,
+      "jobId": null,
+      "taskId": "T4",
+      "level": "info",
+      "type": "pane:state",
+      "message": "슬롯 9 상태 전이: GENERATING → EXTRACTING (T4 결과 추출)",
+      "payload": {
+        "from": "GENERATING",
+        "to": "EXTRACTING",
+        "reason": "T4 결과 추출"
+      }
+    },
+    {
+      "id": 303,
+      "ts": 1797502998027,
+      "slotId": 9,
+      "jobId": "job_mxrevh1r_kynd",
+      "taskId": "T4",
+      "level": "info",
+      "type": "task:done",
+      "message": "슬롯 9 T4 완료 (385ms)"
+    },
+    {
+      "id": 304,
+      "ts": 1797502998031,
+      "slotId": 9,
+      "jobId": null,
+      "taskId": null,
+      "level": "info",
+      "type": "pane:state",
+      "message": "슬롯 9 상태 전이: EXTRACTING → READY (T4 완료)",
+      "payload": {
+        "from": "EXTRACTING",
+        "to": "READY",
+        "reason": "T4 완료"
+      }
+    },
+    {
+      "id": 305,
+      "ts": 1797502998110,
+      "slotId": 7,
+      "jobId": null,
+      "taskId": "T5",
+      "level": "info",
+      "type": "pane:state",
+      "message": "슬롯 7 상태 전이: GENERATING → EXTRACTING (T5 결과 추출)",
+      "payload": {
+        "from": "GENERATING",
+        "to": "EXTRACTING",
+        "reason": "T5 결과 추출"
+      }
+    },
+    {
+      "id": 306,
+      "ts": 1797502998120,
+      "slotId": 7,
+      "jobId": "job_mxrevh1r_kynd",
+      "taskId": "T5",
+      "level": "info",
+      "type": "task:done",
+      "message": "슬롯 7 T5 완료 (454ms)"
+    },
+    {
+      "id": 307,
+      "ts": 1797502998129,
+      "slotId": 7,
+      "jobId": null,
+      "taskId": null,
+      "level": "info",
+      "type": "pane:state",
+      "message": "슬롯 7 상태 전이: EXTRACTING → READY (T5 완료)",
+      "payload": {
+        "from": "EXTRACTING",
+        "to": "READY",
+        "reason": "T5 완료"
+      }
+    },
+    {
+      "id": 308,
+      "ts": 1797502998149,
+      "slotId": 3,
+      "jobId": null,
+      "taskId": "T3",
+      "level": "info",
+      "type": "pane:state",
+      "message": "슬롯 3 상태 전이: READY → SENDING (T3 전송)",
+      "payload": {
+        "from": "READY",
+        "to": "SENDING",
+        "reason": "T3 전송"
+      }
+    },
+    {
+      "id": 309,
+      "ts": 1797502998153,
+      "slotId": 3,
+      "jobId": "job_mxrevh1r_kynd",
+      "taskId": "T3",
+      "level": "info",
+      "type": "task:sent",
+      "message": "슬롯 3(Gemini)로 T3 전송"
+    },
+    {
+      "id": 310,
+      "ts": 1797502998156,
+      "slotId": 3,
+      "jobId": null,
+      "taskId": "T3",
+      "level": "info",
+      "type": "pane:state",
+      "message": "슬롯 3 상태 전이: SENDING → GENERATING (T3 응답 생성)",
+      "payload": {
+        "from": "SENDING",
+        "to": "GENERATING",
+        "reason": "T3 응답 생성"
+      }
+    },
+    {
+      "id": 311,
+      "ts": 1797502998222,
+      "slotId": 4,
+      "jobId": null,
+      "taskId": "T6",
+      "level": "info",
+      "type": "pane:state",
+      "message": "슬롯 4 상태 전이: READY → SENDING (T6 전송)",
+      "payload": {
+        "from": "READY",
+        "to": "SENDING",
+        "reason": "T6 전송"
+      }
+    },
+    {
+      "id": 312,
+      "ts": 1797502998228,
+      "slotId": 4,
+      "jobId": "job_mxrevh1r_kynd",
+      "taskId": "T6",
+      "level": "info",
+      "type": "task:sent",
+      "message": "슬롯 4(Perplexity)로 T6 전송"
+    },
+    {
+      "id": 313,
+      "ts": 1797502998231,
+      "slotId": 4,
+      "jobId": null,
+      "taskId": "T6",
+      "level": "info",
+      "type": "pane:state",
+      "message": "슬롯 4 상태 전이: SENDING → GENERATING (T6 응답 생성)",
+      "payload": {
+        "from": "SENDING",
+        "to": "GENERATING",
+        "reason": "T6 응답 생성"
+      }
+    },
+    {
+      "id": 314,
+      "ts": 1797502998245,
+      "slotId": 9,
+      "jobId": null,
+      "taskId": "T7",
+      "level": "info",
+      "type": "pane:state",
+      "message": "슬롯 9 상태 전이: READY → SENDING (T7 전송)",
+      "payload": {
+        "from": "READY",
+        "to": "SENDING",
+        "reason": "T7 전송"
+      }
+    },
+    {
+      "id": 315,
+      "ts": 1797502998249,
+      "slotId": 9,
+      "jobId": "job_mxrevh1r_kynd",
+      "taskId": "T7",
+      "level": "info",
+      "type": "task:sent",
+      "message": "슬롯 9(ChatGPT)로 T7 전송"
+    },
+    {
+      "id": 316,
+      "ts": 1797502998303,
+      "slotId": 9,
+      "jobId": null,
+      "taskId": "T7",
+      "level": "info",
+      "type": "pane:state",
+      "message": "슬롯 9 상태 전이: SENDING → GENERATING (T7 응답 생성)",
+      "payload": {
+        "from": "SENDING",
+        "to": "GENERATING",
+        "reason": "T7 응답 생성"
+      }
+    },
+    {
+      "id": 317,
+      "ts": 1797502998498,
+      "slotId": 3,
+      "jobId": null,
+      "taskId": "T3",
+      "level": "info",
+      "type": "pane:state",
+      "message": "슬롯 3 상태 전이: GENERATING → EXTRACTING (T3 결과 추출)",
+      "payload": {
+        "from": "GENERATING",
+        "to": "EXTRACTING",
+        "reason": "T3 결과 추출"
+      }
+    },
+    {
+      "id": 318,
+      "ts": 1797502998520,
+      "slotId": 3,
+      "jobId": "job_mxrevh1r_kynd",
+      "taskId": "T3",
+      "level": "info",
+      "type": "task:done",
+      "message": "슬롯 3 T3 완료 (362ms)"
+    },
+    {
+      "id": 319,
+      "ts": 1797502998523,
+      "slotId": 3,
+      "jobId": null,
+      "taskId": null,
+      "level": "info",
+      "type": "pane:state",
+      "message": "슬롯 3 상태 전이: EXTRACTING → READY (T3 완료)",
+      "payload": {
+        "from": "EXTRACTING",
+        "to": "READY",
+        "reason": "T3 완료"
+      }
+    },
+    {
+      "id": 320,
+      "ts": 1797502998567,
+      "slotId": 9,
+      "jobId": null,
+      "taskId": "T7",
+      "level": "info",
+      "type": "pane:state",
+      "message": "슬롯 9 상태 전이: GENERATING → EXTRACTING (T7 결과 추출)",
+      "payload": {
+        "from": "GENERATING",
+        "to": "EXTRACTING",
+        "reason": "T7 결과 추출"
+      }
+    },
+    {
+      "id": 321,
+      "ts": 1797502998605,
+      "slotId": 9,
+      "jobId": "job_mxrevh1r_kynd",
+      "taskId": "T7",
+      "level": "info",
+      "type": "task:done",
+      "message": "슬롯 9 T7 완료 (356ms)"
+    },
+    {
+      "id": 322,
+      "ts": 1797502998611,
+      "slotId": 9,
+      "jobId": null,
+      "taskId": null,
+      "level": "info",
+      "type": "pane:state",
+      "message": "슬롯 9 상태 전이: EXTRACTING → READY (T7 완료)",
+      "payload": {
+        "from": "EXTRACTING",
+        "to": "READY",
+        "reason": "T7 완료"
+      }
+    },
+    {
+      "id": 323,
+      "ts": 1797502998640,
+      "slotId": 4,
+      "jobId": null,
+      "taskId": "T6",
+      "level": "info",
+      "type": "pane:state",
+      "message": "슬롯 4 상태 전이: GENERATING → EXTRACTING (T6 결과 추출)",
+      "payload": {
+        "from": "GENERATING",
+        "to": "EXTRACTING",
+        "reason": "T6 결과 추출"
+      }
+    },
+    {
+      "id": 324,
+      "ts": 1797502998650,
+      "slotId": 4,
+      "jobId": "job_mxrevh1r_kynd",
+      "taskId": "T6",
+      "level": "info",
+      "type": "task:done",
+      "message": "슬롯 4 T6 완료 (421ms)"
+    },
+    {
+      "id": 325,
+      "ts": 1797502998653,
+      "slotId": 4,
+      "jobId": null,
+      "taskId": null,
+      "level": "info",
+      "type": "pane:state",
+      "message": "슬롯 4 상태 전이: EXTRACTING → READY (T6 완료)",
+      "payload": {
+        "from": "EXTRACTING",
+        "to": "READY",
+        "reason": "T6 완료"
+      }
+    },
+    {
+      "id": 326,
+      "ts": 1797502998664,
+      "slotId": 1,
+      "jobId": null,
+      "taskId": "MERGE",
+      "level": "info",
+      "type": "pane:state",
+      "message": "슬롯 1 상태 전이: READY → SENDING (MERGE 전송)",
+      "payload": {
+        "from": "READY",
+        "to": "SENDING",
+        "reason": "MERGE 전송"
+      }
+    },
+    {
+      "id": 327,
+      "ts": 1797502998667,
+      "slotId": 1,
+      "jobId": "job_mxrevh1r_kynd",
+      "taskId": "MERGE",
+      "level": "info",
+      "type": "task:sent",
+      "message": "슬롯 1(ChatGPT)로 MERGE 전송"
+    },
+    {
+      "id": 328,
+      "ts": 1797502998670,
+      "slotId": 1,
+      "jobId": null,
+      "taskId": "MERGE",
+      "level": "info",
+      "type": "pane:state",
+      "message": "슬롯 1 상태 전이: SENDING → GENERATING (MERGE 응답 생성)",
+      "payload": {
+        "from": "SENDING",
+        "to": "GENERATING",
+        "reason": "MERGE 응답 생성"
+      }
+    },
+    {
+      "id": 329,
+      "ts": 1797502999108,
+      "slotId": 1,
+      "jobId": null,
+      "taskId": "MERGE",
+      "level": "info",
+      "type": "pane:state",
+      "message": "슬롯 1 상태 전이: GENERATING → EXTRACTING (MERGE 결과 추출)",
+      "payload": {
+        "from": "GENERATING",
+        "to": "EXTRACTING",
+        "reason": "MERGE 결과 추출"
+      }
+    },
+    {
+      "id": 330,
+      "ts": 1797502999116,
+      "slotId": 1,
+      "jobId": "job_mxrevh1r_kynd",
+      "taskId": "MERGE",
+      "level": "info",
+      "type": "task:done",
+      "message": "슬롯 1 MERGE 완료 (449ms)"
+    },
+    {
+      "id": 331,
+      "ts": 1797502999119,
+      "slotId": 1,
+      "jobId": null,
+      "taskId": null,
+      "level": "info",
+      "type": "pane:state",
+      "message": "슬롯 1 상태 전이: EXTRACTING → READY (MERGE 완료)",
+      "payload": {
+        "from": "EXTRACTING",
+        "to": "READY",
+        "reason": "MERGE 완료"
+      }
+    }
+  ],
+  "nextEventId": 332
+}

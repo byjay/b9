@@ -1,0 +1,30 @@
+{
+  "port": 7777,
+  "basePort": 9301,
+  "layout": "3x3",
+  "gap": 4,
+  "monitorIndex": 0,
+  "commanderSlot": 1,
+  "mergerSlot": null,
+  "maxTasks": 8,
+  "retryMax": 2,
+  "debateMaxRounds": 3,
+  "dispatchWeights": {
+    "S": 0.45,
+    "R": 0.2,
+    "L": 0.15,
+    "T": 0.1,
+    "F": 0.1
+  },
+  "browserHints": [
+    "%ProgramFiles%\\Google\\Chrome\\Application\\chrome.exe",
+    "%LOCALAPPDATA%\\Google\\Chrome\\Application\\chrome.exe",
+    "%ProgramFiles(x86)%\\Microsoft\\Edge\\Application\\msedge.exe",
+    "%ProgramFiles%\\Naver\\Naver Whale\\Application\\whale.exe",
+    "%ProgramFiles%\\BraveSoftware\\Brave-Browser\\Application\\brave.exe",
+    "%LOCALAPPDATA%\\Vivaldi\\Application\\vivaldi.exe",
+    "%LOCALAPPDATA%\\Programs\\Opera\\opera.exe"
+  ],
+  "closeBrowsersOnExit": true,
+  "tosAccepted": true
+}

@@ -1,0 +1,37 @@
+{
+  "id": "mistral",
+  "name": "Mistral Le Chat",
+  "url": "https://chat.mistral.ai/chat",
+  "newChatUrl": "https://chat.mistral.ai/chat",
+  "selectors": {
+    "input": "",
+    "send": "",
+    "stop": "",
+    "response": "",
+    "loginButton": ""
+  },
+  "newlineMode": "insertText",
+  "loginUrlPatterns": [
+    "/auth",
+    "/login",
+    "accounts.google.com",
+    "login.live.com"
+  ],
+  "rateLimitPatterns": [
+    "limit",
+    "한도",
+    "try again later",
+    "too many requests"
+  ],
+  "maxInputChars": 30000,
+  "stableMs": 2500,
+  "hardTimeoutMs": 300000,
+  "cooldownMs": 600000,
+  "defaultSkills": [
+    "coding",
+    "qa",
+    "translation"
+  ],
+  "calibratedAt": null,
+  "browserVersion": null
+}

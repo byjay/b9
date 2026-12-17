@@ -1,0 +1,6 @@
+{
+  "name": "MultiWeb Grid 9",
+  "description": "9분할 멀티 AI 브라우저 오케스트레이터 — PC 설치 브라우저 9개 동시 실행, 계정 분리, 자동 업무분장 및 결과 통합 관제 도구",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

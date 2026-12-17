@@ -1,0 +1,37 @@
+{
+  "id": "chatgpt",
+  "name": "ChatGPT",
+  "url": "https://chatgpt.com/",
+  "newChatUrl": "https://chatgpt.com/",
+  "selectors": {
+    "input": "[data-testid=\"chat-prompt-textarea\"]",
+    "send": "[data-testid=\"send-message-btn\"]",
+    "stop": "",
+    "response": "[data-testid=\"assistant-message\"]",
+    "loginButton": ""
+  },
+  "newlineMode": "insertText",
+  "loginUrlPatterns": [
+    "/auth",
+    "/login",
+    "accounts.google.com",
+    "login.live.com"
+  ],
+  "rateLimitPatterns": [
+    "limit",
+    "한도",
+    "try again later",
+    "too many requests"
+  ],
+  "maxInputChars": 30000,
+  "stableMs": 2500,
+  "hardTimeoutMs": 300000,
+  "cooldownMs": 600000,
+  "defaultSkills": [
+    "planning",
+    "coding",
+    "general"
+  ],
+  "calibratedAt": "2026-12-17T08:07:32.321Z",
+  "browserVersion": "Chromium 136"
+}
