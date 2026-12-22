@@ -1,9 +1,18 @@
 /**
  * 3x3 / 4+5 / 1+8 멀티 모니터 창 좌표 계산기 및 Windows 런처 생성기 (명세 2.3, 2.4)
  */
-import type { LayoutPreset, ScreenArea, SiteAdapterConfig, SlotConfig, WindowRect } from './types';
-import { allocateCdpPort } from './detector';
-import { AGENT_ROLE_META, resolveSlotLoginUrl } from './roles';
+import type {
+  LayoutPreset,
+  ScreenArea,
+  SiteAdapterConfig,
+  SlotConfig,
+  WindowRect,
+} from './types.ts';
+import { isSafeChromiumBrowserPath } from './skillLabels.ts';
+import { allocateCdpPort } from './detector.ts';
+import { AGENT_ROLE_META, resolveSlotLoginUrl } from './roles.ts';
+
+const FALLBACK_CHROME_PATH = 'C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe';
 
 /** 지정된 레이아웃 프리셋과 모니터 작업 영역을 기준으로 슬롯 1~9의 DIP 창 좌표를 계산한다. */
 export function computeGridLayout(
@@ -128,6 +137,12 @@ export function sanitizeBatchQuotedArg(value: string): string {
   return value.replace(/[\r\n"&|<>^!]/g, '').trim();
 }
 
+/** 배치 스크립트에 넣기 전 브라우저 경로를 허용된 로컬 크로미움 경로로 강제 보정한다. */
+export function sanitizeBatchBrowserPath(value: string): string {
+  const cleaned = sanitizeBatchQuotedArg(value);
+  return isSafeChromiumBrowserPath(cleaned) ? cleaned : FALLBACK_CHROME_PATH;
+}
+
 /** http/https 프로토콜만 허용하고 배치/PowerShell 인자 안전 URL로 정규화한다. */
 export function sanitizeBatchUrl(rawUrl: string, fallback = 'https://chatgpt.com/'): string {
   try {
@@ -194,7 +209,7 @@ export function generateWindowsBatchScript(params: {
     const rawTargetUrl = resolveSlotLoginUrl(slot, site?.url);
     const targetUrl = sanitizeBatchUrl(rawTargetUrl);
     const profileDir = sanitizeBatchQuotedArg(slot.profileDir);
-    const browserPath = sanitizeBatchQuotedArg(slot.browserPath);
+    const browserPath = sanitizeBatchBrowserPath(slot.browserPath);
     const safeBrowserId = sanitizeBatchEchoText(slot.browserId);
     const safeSiteName = sanitizeBatchEchoText(site?.name ?? slot.siteId);
     const safeRoleName = sanitizeBatchEchoText(AGENT_ROLE_META[slot.role]?.label ?? '개발');
@@ -222,7 +237,7 @@ export function generateWindowsBatchScript(params: {
   }
 
   const commander = enabledSlots[0];
-  const safeCommanderPath = sanitizeBatchQuotedArg(commander.browserPath);
+  const safeCommanderPath = sanitizeBatchBrowserPath(commander.browserPath);
   lines.push(`echo [관제 UI] 10번째 창 기동 (http://127.0.0.1:${controlPort})`);
   lines.push(
     `start "MultiGrid9-Control" "${safeCommanderPath}" --app=http://127.0.0.1:${controlPort}`
@@ -248,7 +263,7 @@ export function generateSingleSlotBatchScript(params: {
   const port = allocateCdpPort(slot.id, basePort, new Set());
   const targetUrl = sanitizeBatchUrl(resolveSlotLoginUrl(slot, site?.url));
   const profileDir = sanitizeBatchQuotedArg(slot.profileDir);
-  const browserPath = sanitizeBatchQuotedArg(slot.browserPath);
+  const browserPath = sanitizeBatchBrowserPath(slot.browserPath);
   const safeSiteName = sanitizeBatchEchoText(site?.name ?? slot.siteId);
   const safeRoleName = sanitizeBatchEchoText(AGENT_ROLE_META[slot.role]?.label ?? '개발');
   const safeAccount = sanitizeBatchEchoText(slot.accountId || slot.label || '계정 미지정');

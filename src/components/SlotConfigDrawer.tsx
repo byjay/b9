@@ -1,5 +1,5 @@
-import React, { useState } from 'react';
-import { CheckCircle2, Download, ExternalLink, KeyRound, Trash2, X } from 'lucide-react';
+import React, { useRef, useState } from 'react';
+import { CheckCircle2, CircleHelp, Download, ExternalLink, KeyRound, Trash2, X } from 'lucide-react';
 import type {
   AgentRole,
   DetectedBrowser,
@@ -7,14 +7,16 @@ import type {
   SlotConfig,
   SlotLoginStatus,
 } from '../core/types';
-import { ALL_SKILL_TAGS, SKILL_LABELS } from '../core/types';
+import { ALL_SKILL_TAGS, SKILL_LABELS } from '../core/skillLabels';
 import { buildIsolatedProfileDir } from '../core/detector';
 import {
   AGENT_ROLE_META,
   ALL_AGENT_ROLES,
   getDefaultSkillsForRole,
-  resolveSlotLoginUrl,
+  isSafeHttpUrl,
+  resolveSafeSlotLinkUrl,
 } from '../core/roles';
+import { useDialogA11y } from '../hooks/useDialogA11y';
 
 interface SlotConfigDrawerProps {
   slot: SlotConfig;
@@ -42,7 +44,7 @@ export const SlotConfigDrawer: React.FC<SlotConfigDrawerProps> = ({
   const [customUrl, setCustomUrl] = useState(slot.customUrl ?? '');
   const [accountId, setAccountId] = useState(slot.accountId ?? '');
   const [loginUrl, setLoginUrl] = useState(slot.loginUrl ?? '');
-  const [loginStatus, setLoginStatus] = useState<SlotLoginStatus>(slot.loginStatus ?? 'logged_in');
+  const [loginStatus, setLoginStatus] = useState<SlotLoginStatus>(slot.loginStatus ?? 'unknown');
   const [label, setLabel] = useState(slot.label);
   const [skills, setSkills] = useState<string[]>(slot.skills);
   const [hourlyCap, setHourlyCap] = useState(slot.hourlyCap);
@@ -50,8 +52,11 @@ export const SlotConfigDrawer: React.FC<SlotConfigDrawerProps> = ({
   const [error, setError] = useState<string | null>(null);
   const [confirmReset, setConfirmReset] = useState(false);
 
+  const dialogRef = useRef<HTMLDivElement>(null);
+  useDialogA11y(dialogRef, onClose);
+
   const previewProfileDir = buildIsolatedProfileDir(slot.id, browserId);
-  const effectiveLoginUrl = resolveSlotLoginUrl(
+  const effectiveLoginUrl = resolveSafeSlotLinkUrl(
     { siteId, customUrl, loginUrl },
     sites[siteId]?.url
   );
@@ -74,15 +79,25 @@ export const SlotConfigDrawer: React.FC<SlotConfigDrawerProps> = ({
     setSkills((prev) => (prev.includes(tag) ? prev.filter((s) => s !== tag) : [...prev, tag]));
   };
 
+  const cycleLoginStatus = () => {
+    setLoginStatus((prev) =>
+      prev === 'unknown' ? 'logged_in' : prev === 'logged_in' ? 'needs_login' : 'unknown'
+    );
+  };
+
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setError(null);
-    if (siteId === 'custom' && !customUrl.trim().startsWith('http')) {
-      setError('사용자 지정 사이트는 http:// 또는 https:// URL을 입력해야 합니다.');
+    if (siteId === 'custom' && !isSafeHttpUrl(customUrl)) {
+      setError('사용자 지정 사이트는 유효한 http:// 또는 https:// URL을 입력해야 합니다.');
       return;
     }
-    if (loginUrl.trim() && !/^https?:\/\//i.test(loginUrl.trim())) {
-      setError('로그인 URL은 http:// 또는 https:// 형식이어야 합니다.');
+    if (loginUrl.trim() && !isSafeHttpUrl(loginUrl)) {
+      setError('로그인 URL은 유효한 http:// 또는 https:// 형식이어야 합니다.');
+      return;
+    }
+    if (!Number.isInteger(hourlyCap) || hourlyCap < 1 || hourlyCap > 200) {
+      setError('시간당 최대 전송 한도는 1~200 사이의 정수여야 합니다.');
       return;
     }
     setSaving(true);
@@ -114,25 +129,32 @@ export const SlotConfigDrawer: React.FC<SlotConfigDrawerProps> = ({
   return (
     <div
       className="fixed inset-0 z-50 flex justify-end bg-slate-950/60 backdrop-blur-[1px]"
-      role="dialog"
-      aria-modal="true"
-      aria-labelledby="slot-drawer-title"
+      onMouseDown={(e) => {
+        if (e.target === e.currentTarget) onClose();
+      }}
     >
-      <div className="flex h-full w-full max-w-md flex-col border-l border-slate-200 bg-white dark:border-slate-800 dark:bg-slate-900">
+      <div
+        ref={dialogRef}
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="slot-drawer-title"
+        tabIndex={-1}
+        className="flex h-full w-full max-w-md flex-col border-l border-slate-200 bg-white dark:border-slate-800 dark:bg-slate-900"
+      >
         <div className="flex items-center justify-between border-b border-slate-200 px-5 py-4 dark:border-slate-800">
           <div>
             <h2 id="slot-drawer-title" className="text-base font-semibold text-slate-900 dark:text-slate-100">
               슬롯 #{slot.id} 계정 로그인 · 역할 설정
             </h2>
-            <p className="mt-0.5 text-xs text-slate-500 dark:text-slate-400">
-              비밀번호는 저장하지 않으며 독립 프로필 폴더로 계정 세션을 완전 분리합니다.
+            <p className="mt-0.5 text-xs text-slate-600 dark:text-slate-400">
+              비밀번호는 저장하지 않으며 독립 프로필 폴더로 계정 세션을 분리합니다.
             </p>
           </div>
           <button
             type="button"
             onClick={onClose}
             aria-label="설정 창 닫기"
-            className="rounded-md p-1.5 text-slate-500 hover:bg-slate-100 dark:text-slate-400 dark:hover:bg-slate-800"
+            className="rounded-md p-1.5 text-slate-600 hover:bg-slate-100 dark:text-slate-400 dark:hover:bg-slate-800"
           >
             <X className="h-4 w-4" />
           </button>
@@ -140,7 +162,10 @@ export const SlotConfigDrawer: React.FC<SlotConfigDrawerProps> = ({
 
         <form onSubmit={handleSubmit} className="flex-1 space-y-5 overflow-y-auto px-5 py-5">
           {error && (
-            <div className="rounded-md border border-red-300 bg-red-50 px-3 py-2 text-xs text-red-700 dark:border-red-900 dark:bg-red-950/60 dark:text-red-300">
+            <div
+              role="alert"
+              className="rounded-md border border-red-300 bg-red-50 px-3 py-2 text-xs text-red-700 dark:border-red-900 dark:bg-red-950/60 dark:text-red-300"
+            >
               {error}
             </div>
           )}
@@ -162,6 +187,7 @@ export const SlotConfigDrawer: React.FC<SlotConfigDrawerProps> = ({
                 <button
                   key={m}
                   type="button"
+                  aria-pressed={mode === m}
                   onClick={() => setMode(m)}
                   className={`rounded-md px-3 py-1 text-xs font-medium transition-colors whitespace-nowrap ${
                     mode === m
@@ -198,32 +224,41 @@ export const SlotConfigDrawer: React.FC<SlotConfigDrawerProps> = ({
           <div className="space-y-3 rounded-lg border border-blue-200/80 bg-blue-50/40 p-3.5 dark:border-blue-900/60 dark:bg-blue-950/20">
             <div className="flex items-center justify-between gap-2">
               <span className="text-xs font-semibold text-slate-900 dark:text-slate-100">
-                이 창 계정 · 로그인 설정
+                이 창 계정 · 로그인 수동 메모
               </span>
               <button
                 type="button"
-                onClick={() =>
-                  setLoginStatus((prev) => (prev === 'needs_login' ? 'logged_in' : 'needs_login'))
-                }
+                onClick={cycleLoginStatus}
+                title="외부 AI 사이트의 실제 로그인 여부는 자동 확인할 수 없습니다. 클릭해 수동 표시를 전환하세요."
                 className={`inline-flex items-center gap-1 rounded px-2 py-0.5 text-[11px] font-medium ${
                   loginStatus === 'needs_login'
                     ? 'bg-amber-500/20 text-amber-800 dark:text-amber-300'
-                    : 'bg-emerald-500/20 text-emerald-800 dark:text-emerald-300'
+                    : loginStatus === 'logged_in'
+                      ? 'bg-emerald-500/20 text-emerald-800 dark:text-emerald-300'
+                      : 'bg-slate-200/80 text-slate-700 dark:bg-slate-800 dark:text-slate-300'
                 }`}
               >
                 {loginStatus === 'needs_login' ? (
                   <>
                     <KeyRound className="h-3 w-3" />
-                    로그인 필요
+                    로그인 필요 (수동)
+                  </>
+                ) : loginStatus === 'logged_in' ? (
+                  <>
+                    <CheckCircle2 className="h-3 w-3" />
+                    로그인 표시 (수동)
                   </>
                 ) : (
                   <>
-                    <CheckCircle2 className="h-3 w-3" />
-                    로그인 완료
+                    <CircleHelp className="h-3 w-3" />
+                    미확인 (수동)
                   </>
                 )}
               </button>
             </div>
+            <p className="text-[11px] text-slate-600 dark:text-slate-400">
+              외부 AI 사이트의 실제 로그인 여부는 자동 감지할 수 없으며, 위 상태는 사용자가 직접 기록하는 수동 메모입니다.
+            </p>
 
             <div>
               <label htmlFor="slot-account-id" className="block text-xs font-medium text-slate-700 dark:text-slate-300">
@@ -254,15 +289,25 @@ export const SlotConfigDrawer: React.FC<SlotConfigDrawerProps> = ({
             </div>
 
             <div className="flex flex-wrap items-center gap-2 pt-1">
-              <a
-                href={effectiveLoginUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="inline-flex items-center gap-1.5 rounded-md border border-slate-300 bg-white px-2.5 py-1.5 text-xs font-medium text-slate-700 hover:border-blue-500 hover:text-blue-600 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:text-blue-400"
-              >
-                <ExternalLink className="h-3.5 w-3.5" />
-                웹 로그인 열기
-              </a>
+              {effectiveLoginUrl ? (
+                <a
+                  href={effectiveLoginUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-1.5 rounded-md border border-slate-300 bg-white px-2.5 py-1.5 text-xs font-medium text-slate-700 hover:border-blue-500 hover:text-blue-600 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:text-blue-400"
+                >
+                  <ExternalLink className="h-3.5 w-3.5" />
+                  사이트 열기
+                </a>
+              ) : (
+                <span
+                  aria-disabled="true"
+                  className="inline-flex cursor-not-allowed items-center gap-1.5 rounded-md border border-slate-200 bg-slate-100 px-2.5 py-1.5 text-xs font-medium text-slate-400 dark:border-slate-800 dark:bg-slate-900 dark:text-slate-500"
+                >
+                  <ExternalLink className="h-3.5 w-3.5" />
+                  유효하지 않은 URL
+                </span>
+              )}
               <a
                 href={`/api/export/slot-batch/${slot.id}`}
                 download={`slot-${paddedId}-login.bat`}
@@ -274,10 +319,10 @@ export const SlotConfigDrawer: React.FC<SlotConfigDrawerProps> = ({
             </div>
           </div>
 
-          {/* 설치 브라우저 선택 */}
+          {/* 대상 브라우저 선택 */}
           <div>
             <label htmlFor="slot-browser-select" className="block text-xs font-medium text-slate-700 dark:text-slate-300">
-              PC 설치 브라우저 (크로미움 CDP 지원)
+              대상 브라우저 (표준 경로 · 크로미움 CDP 지원)
             </label>
             <select
               id="slot-browser-select"
@@ -287,12 +332,17 @@ export const SlotConfigDrawer: React.FC<SlotConfigDrawerProps> = ({
             >
               {browsers.map((b) => (
                 <option key={b.id} value={b.id} disabled={!b.cdp}>
-                  {b.name} {b.cdp ? `(v${b.version})` : '— v1 비지원 (CDP 미지원)'}
+                  {b.name}{' '}
+                  {b.cdp
+                    ? b.version && /^\d+\.\d+/.test(b.version)
+                      ? `(v${b.version})`
+                      : '(표준 경로 · 설치 미확인)'
+                    : '— v1 비지원 (CDP 미지원)'}
                 </option>
               ))}
             </select>
             <p className="mt-1 font-mono text-[11px] text-slate-500 dark:text-slate-400 break-all">
-              실행 경로: {browserPath}
+              표준 실행 경로: {browserPath}
             </p>
           </div>
 

@@ -56,7 +56,7 @@ export function buildWorkerPrompt(params: {
 선행 결과:
 {{deps}}
 지시: {{instruction}}
-형식: {{output}}, {{max_chars}}자 이내. 머리말·맺음말 없이 결과만.
+형식: {{output}}, {{max_chars}}자 이내. 머리말·맺음말 없이 핵심 항목만 완결된 문장으로 작성(문장·단어 중간 절단 금지).
 마지막 줄에 정확히 <<END:{{id}}>> 를 출력하라.`;
 
   return interpolate(template, {
@@ -124,3 +124,50 @@ export function buildDebateStagePrompt(
   }
   return `아래 C 전체본과 D 역검증 결과를 읽고 최종 승인 여부를 판단하라. 승인 시 정확히 "서명", 거절 시 "거부: 사유 한 줄" 형식으로 출력하라.\nC 전체본:\n${params.verdictC ?? ''}\nD 역검증:\n${params.reverseCheckD ?? ''}\n마지막 줄에 정확히 <<END:E>> 를 출력하라.`;
 }
+
+/** 1/9 초절약 분해기 프롬프트: 보일러플레이트 70% 제거, 슬롯별 초압축 max_chars 강제. */
+export function buildCompactPlannerPrompt(params: {
+  goal: string;
+  maxTasks: number;
+  skillTags: string[];
+  roleRoster?: string;
+  workerMaxChars: number;
+}): string {
+  const roster = params.roleRoster ? `팀:${params.roleRoster}\n` : '';
+  return `JSON만 출력(설명금지). 최대 ${params.maxTasks}개 비중복 병렬 분해. 각 max_chars<=${params.workerMaxChars}.
+태그:${params.skillTags.join(',')}
+${roster}형식:{"goal":"요약","subtasks":[{"id":"T1","title":"제목","instruction":"핵심지시 1문장","skills":["tag"],"depends_on":[],"output":"markdown","max_chars":${params.workerMaxChars}}]}
+목표:${params.goal}`;
+}
+
+/** 1/9 초절약 작업자 프롬프트: 전체 목표 대신 1줄 앵커 + 압축 의존성 + 텔레그래픽 불릿 출력 강제. */
+export function buildCompactWorkerPrompt(params: {
+  id: string;
+  title: string;
+  goalAnchor: string;
+  depsText: string;
+  instruction: string;
+  maxChars: number;
+  roleLabel?: string;
+}): string {
+  const depBlock = params.depsText.trim() ? `\n참고:\n${params.depsText.trim()}` : '';
+  const roleTag = params.roleLabel ? `[${params.roleLabel}]` : '';
+  return `${params.id}${roleTag} ${params.title}
+앵커:${params.goalAnchor}${depBlock}
+지시:${params.instruction}
+규칙:인사·서론·반복 금지. 핵심 불릿 2~3개만 완결된 한국어 문장으로 ${params.maxChars}자 이내 작성(단어·문장 중간 절단 금지). 끝줄 <<END:${params.id}>>`;
+}
+
+/** 1/9 초절약 통합기 프롬프트: 로컬 사전 압축된 델타 결과만 병합. */
+export function buildCompactMergerPrompt(params: {
+  goalAnchor: string;
+  results: Array<{ taskId: string; title: string; output: string }>;
+  maxChars: number;
+}): string {
+  const body = params.results.map((r) => `[${r.taskId}:${r.title}]\n${r.output}`).join('\n');
+  return `중복제거 통합(모순=[충돌],누락=[누락],추측금지,${params.maxChars}자 이내,핵심 구조화).
+목표:${params.goalAnchor}
+${body}
+끝줄 <<END:MERGE>>`;
+}
+

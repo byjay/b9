@@ -1,7 +1,7 @@
 /**
  * 패널 상태머신 (명세 4.2): 허용 표(ALLOWED_TRANSITIONS) 외의 전이는 예외를 발생시킨다.
  */
-import type { PaneState } from './types';
+import type { PaneState } from './types.ts';
 
 export const ALLOWED_TRANSITIONS: Record<PaneState, PaneState[]> = {
   OFFLINE: ['LAUNCHING', 'ERROR'],

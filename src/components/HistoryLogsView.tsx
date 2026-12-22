@@ -1,6 +1,7 @@
 import React, { useMemo, useState } from 'react';
 import { Search } from 'lucide-react';
 import type { GridEvent, JobRecord, OrchestrationMode, SiteAdapterConfig, SlotConfig } from '../core/types';
+import { SafeMarkdownView } from './SafeMarkdownView';
 
 interface HistoryLogsViewProps {
   jobs: JobRecord[];
@@ -11,11 +12,11 @@ interface HistoryLogsViewProps {
 }
 
 const MODE_LABELS: Record<OrchestrationMode, string> = {
-  split: '자동분장',
-  broadcast: '브로드캐스트',
-  pipeline: '파이프라인',
-  debate: '토론(A~E)',
-  ensemble: '앙상블',
+  split: '자동 분배',
+  broadcast: '동시 비교',
+  pipeline: '순차 다듬기',
+  debate: '토론 검증',
+  ensemble: '최선안 선택',
 };
 
 export const HistoryLogsView: React.FC<HistoryLogsViewProps> = ({
@@ -67,14 +68,14 @@ export const HistoryLogsView: React.FC<HistoryLogsViewProps> = ({
 
           <div className="mt-3 flex flex-col gap-2 sm:flex-row">
             <div className="relative flex-1">
-              <Search className="pointer-events-none absolute top-2 left-2.5 h-3.5 w-3.5 text-slate-400" />
+              <Search className="pointer-events-none absolute top-2 left-2.5 h-3.5 w-3.5 text-slate-500 dark:text-slate-400" />
               <input
                 type="search"
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
                 placeholder="작업 목표 검색..."
                 aria-label="실행 기록 검색"
-                className="block w-full rounded-md border border-slate-300 bg-white py-1.5 pr-3 pl-8 text-xs text-slate-900 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-100"
+                className="block w-full rounded-md border border-slate-300 bg-white py-1.5 pr-3 pl-8 text-xs text-slate-900 placeholder:text-slate-500 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-100 dark:placeholder:text-slate-400"
               />
             </div>
             <select
@@ -83,18 +84,18 @@ export const HistoryLogsView: React.FC<HistoryLogsViewProps> = ({
               onChange={(e) => setModeFilter(e.target.value)}
               className="rounded-md border border-slate-300 bg-white px-2.5 py-1.5 text-xs text-slate-900 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-100"
             >
-              <option value="all">전체 모드</option>
-              <option value="split">자동분장</option>
-              <option value="broadcast">브로드캐스트</option>
-              <option value="pipeline">파이프라인</option>
-              <option value="debate">토론(A~E)</option>
-              <option value="ensemble">앙상블</option>
+              <option value="all">전체 방식</option>
+              <option value="split">자동 분배</option>
+              <option value="broadcast">동시 비교</option>
+              <option value="pipeline">순차 다듬기</option>
+              <option value="debate">토론 검증</option>
+              <option value="ensemble">최선안 선택</option>
             </select>
           </div>
 
-          <div className="mt-3 divide-y divide-slate-100 max-h-96 overflow-y-auto dark:divide-slate-800">
+          <div tabIndex={0} className="mt-3 divide-y divide-slate-100 max-h-96 overflow-y-auto dark:divide-slate-800">
             {filteredJobs.length === 0 ? (
-              <p className="py-10 text-center text-xs text-slate-500 dark:text-slate-400">
+              <p className="py-10 text-center text-xs text-slate-600 dark:text-slate-400">
                 조건에 맞는 실행 기록이 없습니다. 워크스페이스에서 첫 작업을 실행해 보세요.
               </p>
             ) : (
@@ -113,17 +114,20 @@ export const HistoryLogsView: React.FC<HistoryLogsViewProps> = ({
                   >
                     <div className="flex items-center justify-between gap-2 text-xs">
                       <span className="font-semibold text-slate-900 dark:text-slate-100">
-                        {MODE_LABELS[job.mode]} · {job.status}
+                        {MODE_LABELS[job.mode]} · {job.engine === 'mock' ? '체험 예시' : 'Gemini 실시간'} · {job.status}
                       </span>
-                      <span className="font-mono text-[11px] text-slate-500 dark:text-slate-400 tabular-nums">
+                      <span className="font-mono text-[11px] text-slate-600 dark:text-slate-400 tabular-nums">
                         {new Date(job.createdAt).toLocaleTimeString('ko-KR')}
                       </span>
                     </div>
-                    <p className="mt-1 line-clamp-2 text-xs text-slate-600 dark:text-slate-300">
+                    <p className="mt-1 line-clamp-2 text-xs text-slate-700 dark:text-slate-300">
                       {job.goal}
                     </p>
-                    <div className="mt-1 font-mono text-[11px] text-slate-400 tabular-nums">
-                      하위작업 {job.tasks.length}건 · 슬롯 {job.selectedSlots.length}개 · 토큰 {job.totalTokens ?? 0}
+                    <div className="mt-1 font-mono text-[11px] text-slate-600 dark:text-slate-400 tabular-nums">
+                      하위작업 {job.tasks.length}건 · 슬롯 {job.selectedSlots.length}개 ·{' '}
+                      {job.engine === 'mock'
+                        ? '체험 예시 (과금 없음)'
+                        : `실사용 ${(job.tokenReport?.actualTotalTokens ?? job.totalTokens ?? 0).toLocaleString()} tok`}
                     </div>
                   </button>
                 );
@@ -135,7 +139,7 @@ export const HistoryLogsView: React.FC<HistoryLogsViewProps> = ({
         {/* 선택된 Job 상세 */}
         <div className="rounded-lg border border-slate-200 bg-white p-5 dark:border-slate-800 dark:bg-slate-900 xl:col-span-7">
           {!selectedJob ? (
-            <div className="flex h-64 items-center justify-center text-xs text-slate-500 dark:text-slate-400">
+            <div className="flex h-64 items-center justify-center text-xs text-slate-600 dark:text-slate-400">
               좌측에서 기록을 선택하면 상세 DAG 분배 내역과 통합 결과가 표시됩니다.
             </div>
           ) : (
@@ -145,8 +149,9 @@ export const HistoryLogsView: React.FC<HistoryLogsViewProps> = ({
                   <h3 className="text-sm font-semibold text-slate-900 dark:text-slate-100">
                     {selectedJob.goal}
                   </h3>
-                  <p className="mt-1 font-mono text-xs text-slate-500 dark:text-slate-400 tabular-nums">
-                    {selectedJob.id} · {MODE_LABELS[selectedJob.mode]} · {selectedJob.engine.toUpperCase()} · {selectedJob.status}
+                  <p className="mt-1 font-mono text-xs text-slate-600 dark:text-slate-400 tabular-nums">
+                    {selectedJob.id} · {MODE_LABELS[selectedJob.mode]} ·{' '}
+                    {selectedJob.engine === 'mock' ? '체험 예시 (MOCK)' : 'Gemini 실시간'} · {selectedJob.status}
                   </p>
                 </div>
                 <button
@@ -162,7 +167,7 @@ export const HistoryLogsView: React.FC<HistoryLogsViewProps> = ({
                 <h4 className="text-xs font-semibold text-slate-700 dark:text-slate-300">
                   하위작업 배정 내역 ({selectedJob.tasks.length}건)
                 </h4>
-                <div className="mt-2 overflow-x-auto">
+                <div tabIndex={0} className="mt-2 overflow-x-auto">
                   <table className="w-full text-left text-xs">
                     <thead>
                       <tr className="border-b border-slate-200 text-slate-500 dark:border-slate-800 dark:text-slate-400">
@@ -198,9 +203,14 @@ export const HistoryLogsView: React.FC<HistoryLogsViewProps> = ({
               {selectedJob.finalOutput && (
                 <div>
                   <h4 className="text-xs font-semibold text-slate-700 dark:text-slate-300">최종 통합본</h4>
-                  <pre className="mt-2 max-h-64 overflow-y-auto whitespace-pre-wrap rounded-md bg-slate-50 p-3 font-sans text-xs leading-relaxed text-slate-800 dark:bg-slate-950 dark:text-slate-200">
-                    {selectedJob.finalOutput}
-                  </pre>
+                  <SafeMarkdownView
+                    content={selectedJob.finalOutput}
+                    compact
+                    baseHeadingLevel={5}
+                    tabIndex={0}
+                    testId="history-final-markdown"
+                    className="mt-2 max-h-72 overflow-y-auto p-3"
+                  />
                 </div>
               )}
             </div>
@@ -242,13 +252,16 @@ export const HistoryLogsView: React.FC<HistoryLogsViewProps> = ({
           </div>
         </div>
 
-        <div className="mt-3 max-h-64 overflow-y-auto rounded-md border border-slate-200 bg-slate-950 p-3 font-mono text-[11px] leading-relaxed dark:border-slate-800">
+        <div
+          tabIndex={0}
+          className="mt-3 max-h-64 overflow-y-auto rounded-md border border-slate-200 bg-slate-950 p-3 font-mono text-[11px] leading-relaxed dark:border-slate-800"
+        >
           {filteredEvents.length === 0 ? (
-            <div className="text-slate-400">표시할 이벤트 로그가 없습니다.</div>
+            <div className="text-slate-300">표시할 이벤트 로그가 없습니다.</div>
           ) : (
             filteredEvents.map((ev) => (
               <div key={ev.id} className="flex gap-2 py-0.5">
-                <span className="text-slate-500 tabular-nums shrink-0">
+                <span className="text-slate-400 tabular-nums shrink-0">
                   {new Date(ev.ts).toLocaleTimeString('ko-KR')}
                 </span>
                 <span

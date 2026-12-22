@@ -2,7 +2,7 @@
  * 점수 기반 탐욕 배정기 및 슬롯 통계 EMA 학습기 (명세 4.4, 4.6)
  * score(p,t) = 0.45*S + 0.20*R - 0.15*L - 0.10*T - 0.10*F + P
  */
-import type { DispatchWeights, SlotConfig, SlotRuntime, SlotStats } from './types';
+import type { DispatchWeights, SlotConfig, SlotRuntime, SlotStats } from './types.ts';
 
 export interface DispatchCandidateInput {
   slot: SlotConfig;

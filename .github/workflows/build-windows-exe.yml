@@ -1,0 +1,42 @@
+name: Build Windows Installer (.exe)
+
+on:
+  workflow_dispatch:
+  push:
+    tags:
+      - 'v*'
+
+jobs:
+  build-windows-exe:
+    runs-on: windows-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: 'npm'
+
+      - name: Install dependencies
+        run: npm ci || npm install
+
+      - name: Install Electron packaging tools
+        run: npm install --no-save electron electron-builder
+
+      - name: Build frontend and embedded server
+        run: |
+          npm run build
+          npm run build:server
+
+      - name: Package Windows NSIS .exe and Portable .exe
+        run: npx electron-builder --win nsis portable --x64 --config electron-builder.json
+
+      - name: Upload Windows .exe installers
+        uses: actions/upload-artifact@v4
+        with:
+          name: MultiWeb-Grid-9-Windows-Installer
+          path: |
+            release/*.exe
+            release/*.blockmap

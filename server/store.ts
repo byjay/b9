@@ -6,6 +6,7 @@ import path from 'node:path';
 import { EventEmitter } from 'node:events';
 import {
   AppConfigSchema,
+  isSafeChromiumBrowserPath,
   SiteAdapterSchema,
   SlotUpdateSchema,
   type AgentRole,
@@ -18,22 +19,26 @@ import {
   type SlotConfig,
   type SlotRuntime,
   type SlotStats,
-} from '../src/core/types';
+} from '../src/core/types.ts';
 import {
   allocateCdpPort,
   buildIsolatedProfileDir,
+  classifyBrowserExe,
   DEFAULT_WINDOWS_BROWSERS,
-} from '../src/core/detector';
-import { createDefaultSlots, DEFAULT_SITE_ADAPTERS } from '../src/core/sites';
+  LEGACY_FABRICATED_BROWSER_VERSIONS,
+  mergeDetectedBrowsers,
+} from '../src/core/detector.ts';
+import { createDefaultSlots, DEFAULT_SITE_ADAPTERS } from '../src/core/sites.ts';
 import {
   AGENT_ROLE_META,
   buildRoleAssignment,
   DEFAULT_SLOT_ROLES,
   getDefaultSkillsForRole,
   type RoleCounts,
-} from '../src/core/roles';
-import { assertPaneTransition } from '../src/core/pane';
-import { updateSlotStats } from '../src/core/dispatcher';
+} from '../src/core/roles.ts';
+import { assertPaneTransition } from '../src/core/pane.ts';
+import { updateSlotStats } from '../src/core/dispatcher.ts';
+import { deduplicateJobsById } from '../src/core/tokenBudget.ts';
 
 interface PersistedState {
   schemaVersion: number;
@@ -44,83 +49,47 @@ interface PersistedState {
   stats: Record<number, SlotStats>;
   jobs: JobRecord[];
   events: GridEvent[];
+  hourlySentTimestamps: Record<number, number[]>;
   nextEventId: number;
 }
 
-const DATA_DIR = path.resolve(process.cwd(), 'data');
+const DATA_DIR = process.env.MULTIGRID9_DATA_DIR
+  ? path.resolve(process.env.MULTIGRID9_DATA_DIR)
+  : path.resolve(process.cwd(), 'data');
 const DATA_FILE = path.join(DATA_DIR, 'multigrid9.json');
-const CONFIG_DIR = path.resolve(process.cwd(), 'config');
+const CONFIG_DIR = process.env.MULTIGRID9_CONFIG_DIR
+  ? path.resolve(process.env.MULTIGRID9_CONFIG_DIR)
+  : path.resolve(process.cwd(), 'config');
 const SITES_DIR = path.join(CONFIG_DIR, 'sites');
 
 export class GridStore extends EventEmitter {
   private state: PersistedState;
   private runtimes: Record<number, SlotRuntime> = {};
+  private persistTimer: ReturnType<typeof setTimeout> | null = null;
 
   constructor() {
     super();
+    this.setMaxListeners(100);
     this.state = this.loadInitialState();
     this.initRuntimes();
     this.syncConfigFiles();
   }
 
   private loadInitialState(): PersistedState {
+    const emptyHourlyMap = (): Record<number, number[]> => {
+      const m: Record<number, number[]> = {};
+      for (let id = 1; id <= 9; id++) m[id] = [];
+      return m;
+    };
+
     if (fs.existsSync(DATA_FILE)) {
       try {
         const raw = JSON.parse(fs.readFileSync(DATA_FILE, 'utf8')) as Partial<PersistedState>;
-        const config = AppConfigSchema.parse(raw.config ?? {});
-        const sites: Record<string, SiteAdapterConfig> = {};
-        for (const def of DEFAULT_SITE_ADAPTERS) {
-          const loaded = raw.sites?.[def.id];
-          sites[def.id] = loaded ? SiteAdapterSchema.parse(loaded) : def;
+        const { state: loaded, migrated } = migratePersistedState(raw);
+        if (migrated) {
+          setTimeout(() => this.persist(), 0);
         }
-        const defaultSlots = createDefaultSlots();
-        const slots: SlotConfig[] =
-          Array.isArray(raw.slots) && raw.slots.length === 9
-            ? raw.slots.map((s, idx) => {
-                const fallbackRole: AgentRole = DEFAULT_SLOT_ROLES[idx] ?? 'dev';
-                const hasValidRole =
-                  typeof s.role === 'string' && s.role in AGENT_ROLE_META;
-                const role: AgentRole = hasValidRole ? (s.role as AgentRole) : fallbackRole;
-                return {
-                  ...defaultSlots[idx],
-                  ...s,
-                  role,
-                  accountId: typeof s.accountId === 'string' ? s.accountId : '',
-                  loginStatus:
-                    s.loginStatus === 'logged_in' ||
-                    s.loginStatus === 'needs_login' ||
-                    s.loginStatus === 'unknown'
-                      ? s.loginStatus
-                      : 'logged_in',
-                  skills:
-                    Array.isArray(s.skills) && s.skills.length > 0
-                      ? s.skills
-                      : getDefaultSkillsForRole(role),
-                };
-              })
-            : defaultSlots;
-        const stats: Record<number, SlotStats> = {};
-        for (let id = 1; id <= 9; id++) {
-          stats[id] = raw.stats?.[id] ?? {
-            slotId: id,
-            success: 0,
-            fail: 0,
-            emaLatencyMs: null,
-            recent: [],
-            updatedAt: Date.now(),
-          };
-        }
-        return {
-          schemaVersion: 1,
-          config,
-          browsers: Array.isArray(raw.browsers) && raw.browsers.length > 0 ? raw.browsers : DEFAULT_WINDOWS_BROWSERS,
-          sites,
-          slots,
-          stats,
-          jobs: Array.isArray(raw.jobs) ? raw.jobs : [],
-          events: Array.isArray(raw.events) ? raw.events.slice(-400) : [],
-          nextEventId: typeof raw.nextEventId === 'number' ? raw.nextEventId : 1,
-        };
+        return loaded;
       } catch (err) {
         console.warn('[GridStore] 저장 파일 복원 실패 — 기본값으로 초기화합니다:', err);
         try {
@@ -147,7 +116,7 @@ export class GridStore extends EventEmitter {
     }
 
     return {
-      schemaVersion: 1,
+      schemaVersion: 4,
       config: defaultConfig,
       browsers: DEFAULT_WINDOWS_BROWSERS,
       sites: defaultSites,
@@ -155,6 +124,7 @@ export class GridStore extends EventEmitter {
       stats: defaultStats,
       jobs: [],
       events: [],
+      hourlySentTimestamps: emptyHourlyMap(),
       nextEventId: 1,
     };
   }
@@ -187,24 +157,73 @@ export class GridStore extends EventEmitter {
         lastError: null,
         lastOutputPreview: '',
         activeTasks: 0,
+        lastJobTokens: null,
       };
     }
   }
 
-  /** 최근 3600초 내 task:sent 이벤트 개수로 슬롯의 시간당 사용량을 계산한다(명세 6.1). */
-  public computeHourlySent(slotId: number): number {
-    const cutoff = Date.now() - 3600_000;
-    return this.state.events.filter(
-      (ev) => ev.slotId === slotId && ev.type === 'task:sent' && ev.ts >= cutoff
-    ).length;
+  /** 슬롯 카드 미리보기 요약 텍스트만 갱신하고 SSE 클라이언트에 전파한다. */
+  public setSlotPreview(slotId: number, preview: string): void {
+    const rt = this.runtimes[slotId];
+    if (!rt) return;
+    rt.lastOutputPreview = preview;
+    this.emit('update', { type: 'pane:state', slotId, runtime: { ...rt } });
   }
 
-  /** 원자적 파일 교체로 저장소를 영속화한다. */
+  /** 새 작업 시작 시 참여 슬롯의 직전 작업 토큰 표시를 초기화한다. */
+  public resetSlotJobTokens(slotIds: number[]): void {
+    for (const slotId of slotIds) {
+      const rt = this.runtimes[slotId];
+      if (!rt) continue;
+      if (rt.lastJobTokens !== null) {
+        rt.lastJobTokens = null;
+        this.emit('update', { type: 'pane:state', slotId, runtime: { ...rt } });
+      }
+    }
+  }
+
+  /** 별도 전송 타임스탬프 버킷에 슬롯 전송 시각을 기록하고 1시간 이전 항목을 정리한다. */
+  public recordHourlySent(slotId: number, ts = Date.now()): void {
+    const cutoff = Date.now() - 3600_000;
+    const prev = this.state.hourlySentTimestamps[slotId] ?? [];
+    const pruned = prev.filter((t) => t >= cutoff);
+    pruned.push(ts);
+    this.state.hourlySentTimestamps[slotId] = pruned;
+  }
+
+  /** 최근 3600초 내 전송 횟수를 400줄 이벤트 로그 링버퍼와 무관하게 별도 타임스탬프 기록으로 계산한다. */
+  public computeHourlySent(slotId: number): number {
+    const cutoff = Date.now() - 3600_000;
+    const prev = this.state.hourlySentTimestamps[slotId] ?? [];
+    const pruned = prev.filter((t) => t >= cutoff);
+    if (pruned.length !== prev.length) {
+      this.state.hourlySentTimestamps[slotId] = pruned;
+    }
+    return pruned.length;
+  }
+
+  /** 150ms 디바운스 병합 후 PID 격리 임시 파일로 원자적 영속화를 수행한다. */
   public persist(): void {
-    fs.mkdirSync(DATA_DIR, { recursive: true });
-    const tmp = `${DATA_FILE}.tmp`;
-    fs.writeFileSync(tmp, JSON.stringify(this.state, null, 2), 'utf8');
-    fs.renameSync(tmp, DATA_FILE);
+    if (this.persistTimer) return;
+    this.persistTimer = setTimeout(() => {
+      this.flushPersist();
+    }, 150);
+  }
+
+  /** 대기 중인 변경을 즉시 디스크에 원자적 저장한다(종료 시 또는 중요 설정 저장용). */
+  public flushPersist(): void {
+    if (this.persistTimer) {
+      clearTimeout(this.persistTimer);
+      this.persistTimer = null;
+    }
+    try {
+      fs.mkdirSync(DATA_DIR, { recursive: true });
+      const tmp = `${DATA_FILE}.${process.pid}.tmp`;
+      fs.writeFileSync(tmp, JSON.stringify(this.state), 'utf8');
+      fs.renameSync(tmp, DATA_FILE);
+    } catch (err) {
+      console.warn('[GridStore] 상태 저장 실패:', err);
+    }
   }
 
   /** config/app.json과 config/sites/*.json 파일도 명세 디렉토리 구조에 맞춰 동기화한다. */
@@ -257,6 +276,140 @@ export class GridStore extends EventEmitter {
 
   public getBrowsers(): DetectedBrowser[] {
     return this.state.browsers;
+  }
+
+  /** 스캔 또는 가져오기된 PC 설치 브라우저 목록을 병합 저장하고 SSE로 전파한다. */
+  public mergeBrowsers(incoming: DetectedBrowser[], sourceLabel: string): DetectedBrowser[] {
+    this.state.browsers = mergeDetectedBrowsers(this.state.browsers, incoming);
+    this.persist();
+    this.addEvent({
+      slotId: null,
+      jobId: null,
+      taskId: null,
+      level: 'info',
+      type: 'log',
+      message: `${sourceLabel}: 브라우저 ${incoming.length}종 반영 (총 ${this.state.browsers.length}종)`,
+    });
+    this.emit('update', { type: 'browsers', browsers: this.state.browsers });
+    return this.state.browsers;
+  }
+
+  /** 사용자 PC에 설치된 커스텀 브라우저 실행 경로를 직접 등록한다. */
+  public addCustomBrowser(input: {
+    id?: string;
+    name: string;
+    exePath: string;
+    version?: string;
+    engine?: 'chromium' | 'gecko';
+    cdp?: boolean;
+  }): DetectedBrowser {
+    const meta = classifyBrowserExe(input.exePath);
+    const engine = input.engine ?? meta?.engine ?? 'chromium';
+    const cdp = input.cdp ?? (engine === 'chromium');
+    const baseSlug =
+      input.id ??
+      (meta?.id && !this.state.browsers.some((b) => b.id === meta.id && b.exePath.toLowerCase() !== input.exePath.toLowerCase())
+        ? meta.id
+        : input.name
+            .toLowerCase()
+            .replace(/[^a-z0-9]+/g, '-')
+            .replace(/^-+|-+$/g, '')
+            .slice(0, 28) || 'custom-browser');
+
+    let uniqueId = baseSlug.length >= 2 ? baseSlug : `browser-${Date.now().toString(36).slice(-4)}`;
+    const samePathExisting = this.state.browsers.find(
+      (b) => b.exePath.trim().toLowerCase() === input.exePath.trim().toLowerCase()
+    );
+    if (samePathExisting) {
+      uniqueId = samePathExisting.id;
+    } else if (
+      this.state.browsers.some((b) => b.id === uniqueId && b.installed && b.source === 'custom')
+    ) {
+      uniqueId = `${uniqueId}-${Date.now().toString(36).slice(-3)}`;
+    }
+
+    const entry: DetectedBrowser = {
+      id: uniqueId,
+      name: input.name.trim(),
+      exePath: input.exePath.trim(),
+      version: input.version?.trim() || '사용자 등록',
+      engine,
+      cdp,
+      unsupportedReason: cdp
+        ? undefined
+        : 'Gecko 엔진은 크로미움 CDP 자동 제어를 지원하지 않습니다(외부 창 실행만 가능).',
+      installed: true,
+      source: 'custom',
+      detectedAt: new Date().toISOString(),
+    };
+    this.mergeBrowsers([entry], `커스텀 브라우저 등록(${entry.name})`);
+    return entry;
+  }
+
+  /** 사용자 등록 브라우저를 제거한다(기본 카탈로그 브라우저는 유지). */
+  public removeCustomBrowser(browserId: string): DetectedBrowser[] {
+    const target = this.state.browsers.find((b) => b.id === browserId);
+    if (!target) {
+      throw new Error(`존재하지 않는 브라우저 ID입니다: ${browserId}`);
+    }
+    if (target.source !== 'custom' && target.source !== 'imported') {
+      throw new Error('기본 카탈로그 브라우저는 삭제할 수 없습니다.');
+    }
+    this.state.browsers = this.state.browsers.filter((b) => b.id !== browserId);
+    this.persist();
+    this.emit('update', { type: 'browsers', browsers: this.state.browsers });
+    return this.state.browsers;
+  }
+
+  /** 탐지되거나 선택된 PC 브라우저를 9개 슬롯에 일괄 배정한다(라운드로빈 또는 단일 지정). */
+  public autoAssignBrowsersToSlots(
+    strategy: 'round-robin' | 'single',
+    browserId?: string,
+    installedOnly = false
+  ): SlotConfig[] {
+    const cdpBrowsers = this.state.browsers.filter((b) => b.cdp);
+    let pool = installedOnly ? cdpBrowsers.filter((b) => b.installed) : cdpBrowsers;
+    if (strategy === 'single' && browserId) {
+      const picked = cdpBrowsers.find((b) => b.id === browserId);
+      if (!picked) {
+        throw new Error(`CDP 지원 브라우저를 찾을 수 없습니다: ${browserId}`);
+      }
+      pool = [picked];
+    }
+    if (pool.length === 0) {
+      throw new Error(
+        installedOnly
+          ? '탐지된(설치 확인) 크로미움 브라우저가 없습니다. 먼저 PC 브라우저를 검색·가져오기 해주세요.'
+          : '배정 가능한 크로미움 브라우저가 없습니다.'
+      );
+    }
+
+    this.state.slots = this.state.slots.map((slot, idx) => {
+      const chosen = pool[idx % pool.length];
+      return {
+        ...slot,
+        browserId: chosen.id,
+        browserPath: chosen.exePath,
+        profileDir: buildIsolatedProfileDir(slot.id, chosen.id),
+      };
+    });
+
+    this.persist();
+    this.addEvent({
+      slotId: null,
+      jobId: null,
+      taskId: null,
+      level: 'info',
+      type: 'log',
+      message:
+        strategy === 'single'
+          ? `9개 슬롯 전체를 ${pool[0].name} 브라우저로 일괄 배정했습니다.`
+          : `9개 슬롯에 PC 브라우저 ${pool.length}종(${pool.map((b) => b.name).join(', ')})을 순환 배정했습니다.`,
+    });
+    for (const slot of this.state.slots) {
+      this.emit('update', { type: 'slot', slot, runtime: this.runtimes[slot.id] });
+    }
+    return this.state.slots;
   }
 
   public getSites(): Record<string, SiteAdapterConfig> {
@@ -504,6 +657,7 @@ export class GridStore extends EventEmitter {
       this.state.events = this.state.events.slice(-400);
     }
     if (ev.type === 'task:sent' && ev.slotId && this.runtimes[ev.slotId]) {
+      this.recordHourlySent(ev.slotId, ev.ts);
       this.runtimes[ev.slotId].hourlyUsed = this.computeHourlySent(ev.slotId);
       this.emit('update', {
         type: 'pane:state',
@@ -515,6 +669,170 @@ export class GridStore extends EventEmitter {
     this.emit('update', { type: 'log', event: ev });
     return ev;
   }
+}
+
+export const CURRENT_SCHEMA_VERSION = 4;
+
+/** 영속 JSON 상태를 최신 스키마(v4)로 안전하게 마이그레이션한다(사용자 슬롯·로그인 표시는 보존). */
+export function migratePersistedState(
+  raw: Partial<PersistedState>,
+  now = Date.now()
+): { state: PersistedState; migrated: boolean } {
+  const emptyHourlyMap = (): Record<number, number[]> => {
+    const m: Record<number, number[]> = {};
+    for (let id = 1; id <= 9; id++) m[id] = [];
+    return m;
+  };
+
+  const prevVersion = typeof raw.schemaVersion === 'number' ? raw.schemaVersion : 1;
+  const config = AppConfigSchema.parse(raw.config ?? {});
+  const sites: Record<string, SiteAdapterConfig> = {};
+  let siteRepaired = false;
+  for (const def of DEFAULT_SITE_ADAPTERS) {
+    const loaded = raw.sites?.[def.id];
+    if (!loaded) {
+      sites[def.id] = def;
+      continue;
+    }
+    const parsedSite = SiteAdapterSchema.safeParse(loaded);
+    if (parsedSite.success) {
+      sites[def.id] = parsedSite.data;
+    } else {
+      siteRepaired = true;
+      sites[def.id] = def;
+    }
+  }
+
+  const defaultSlots = createDefaultSlots();
+  const rawSlotById = new Map<number, SlotConfig>();
+  if (Array.isArray(raw.slots)) {
+    for (const s of raw.slots) {
+      if (s && typeof s.id === 'number' && s.id >= 1 && s.id <= 9) {
+        rawSlotById.set(s.id, s);
+      }
+    }
+  }
+  const slots: SlotConfig[] = defaultSlots.map((defSlot, idx) => {
+    const s = rawSlotById.get(defSlot.id);
+    if (!s) return defSlot;
+    const fallbackRole: AgentRole = DEFAULT_SLOT_ROLES[idx] ?? 'dev';
+    const hasValidRole = typeof s.role === 'string' && s.role in AGENT_ROLE_META;
+    const role: AgentRole = hasValidRole ? (s.role as AgentRole) : fallbackRole;
+    const accountId = typeof s.accountId === 'string' ? s.accountId : '';
+    let loginStatus: SlotConfig['loginStatus'] =
+      s.loginStatus === 'logged_in' ||
+      s.loginStatus === 'needs_login' ||
+      s.loginStatus === 'unknown'
+        ? s.loginStatus
+        : 'unknown';
+    // v1→v2 마이그레이션: 계정 미입력 상태에서 기본값으로 박혀 있던 logged_in을 중립 unknown으로 정정
+    if (prevVersion < 2 && !accountId.trim() && loginStatus === 'logged_in') {
+      loginStatus = 'unknown';
+    }
+    const safeBrowserPath =
+      typeof s.browserPath === 'string' && isSafeChromiumBrowserPath(s.browserPath)
+        ? s.browserPath
+        : defSlot.browserPath;
+    return {
+      ...defSlot,
+      ...s,
+      role,
+      browserPath: safeBrowserPath,
+      accountId,
+      loginStatus,
+      skills:
+        Array.isArray(s.skills) && s.skills.length > 0
+          ? s.skills
+          : getDefaultSkillsForRole(role),
+    };
+  });
+
+  const stats: Record<number, SlotStats> = {};
+  for (let id = 1; id <= 9; id++) {
+    stats[id] = raw.stats?.[id] ?? {
+      slotId: id,
+      success: 0,
+      fail: 0,
+      emaLatencyMs: null,
+      recent: [],
+      updatedAt: now,
+    };
+  }
+
+  const rawJobs = Array.isArray(raw.jobs) ? raw.jobs : [];
+  const normalizedJobs = rawJobs.map((j) => {
+    if (
+      j.status === 'QUEUED' ||
+      j.status === 'PLANNING' ||
+      j.status === 'RUNNING' ||
+      j.status === 'MERGING'
+    ) {
+      return {
+        ...j,
+        status: 'CANCELED' as const,
+        tokenReport: null,
+        completedAt: j.completedAt ?? now,
+        error: j.error ?? '서버 재시작으로 중단된 이전 작업입니다.',
+      };
+    }
+    if (j.status === 'CANCELED' || j.status === 'FAILED') {
+      return { ...j, tokenReport: null };
+    }
+    return j;
+  });
+  const jobs = deduplicateJobsById(normalizedJobs);
+  const jobsDeduped = jobs.length !== normalizedJobs.length;
+
+  const events = Array.isArray(raw.events) ? raw.events.slice(-400) : [];
+  const cutoff = now - 3600_000;
+  const hourlySentTimestamps = emptyHourlyMap();
+  if (raw.hourlySentTimestamps && typeof raw.hourlySentTimestamps === 'object') {
+    for (let id = 1; id <= 9; id++) {
+      const list = raw.hourlySentTimestamps[id];
+      hourlySentTimestamps[id] = Array.isArray(list)
+        ? list.filter((ts): ts is number => typeof ts === 'number' && ts >= cutoff)
+        : [];
+    }
+  } else {
+    for (const ev of events) {
+      if (ev.type === 'task:sent' && ev.slotId && ev.ts >= cutoff && hourlySentTimestamps[ev.slotId]) {
+        hourlySentTimestamps[ev.slotId].push(ev.ts);
+      }
+    }
+  }
+
+  const hasFabricatedCatalogVersions =
+    Array.isArray(raw.browsers) &&
+    raw.browsers.some(
+      (b) => typeof b?.version === 'string' && LEGACY_FABRICATED_BROWSER_VERSIONS.has(b.version)
+    );
+  const browsers =
+    Array.isArray(raw.browsers) &&
+    raw.browsers.length > 0 &&
+    prevVersion >= 3 &&
+    !hasFabricatedCatalogVersions
+      ? raw.browsers
+      : DEFAULT_WINDOWS_BROWSERS;
+
+  const state: PersistedState = {
+    schemaVersion: CURRENT_SCHEMA_VERSION,
+    config,
+    browsers,
+    sites,
+    slots,
+    stats,
+    jobs,
+    events,
+    hourlySentTimestamps,
+    nextEventId: typeof raw.nextEventId === 'number' ? raw.nextEventId : 1,
+  };
+
+  const migrated =
+    prevVersion < CURRENT_SCHEMA_VERSION ||
+    hasFabricatedCatalogVersions ||
+    siteRepaired ||
+    jobsDeduped;
+  return { state, migrated };
 }
 
 export const gridStore = new GridStore();

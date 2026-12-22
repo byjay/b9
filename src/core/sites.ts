@@ -1,8 +1,8 @@
 /**
  * 기본 9종 사이트 어댑터 JSON 설정(실사이트 셀렉터는 비워 두고 보정 모드로 채움, 명세 6.2) 및 9슬롯 기본 구성
  */
-import type { SiteAdapterConfig, SlotConfig } from './types';
-import { buildIsolatedProfileDir, DEFAULT_WINDOWS_BROWSERS } from './detector';
+import type { SiteAdapterConfig, SlotConfig } from './types.ts';
+import { buildIsolatedProfileDir, DEFAULT_WINDOWS_BROWSERS } from './detector.ts';
 
 function createEmptySiteConfig(params: {
   id: string;
@@ -130,7 +130,7 @@ export function createDefaultSlots(): SlotConfig[] {
       profileDir: buildIsolatedProfileDir(p.id, browser.id),
       siteId: p.siteId,
       accountId: '',
-      loginStatus: 'logged_in',
+      loginStatus: 'unknown',
       label: p.label,
       skills: p.skills,
       hourlyCap: 30,

@@ -1,7 +1,7 @@
 /**
  * 작업 분해기 JSON 추출·Zod 검증 및 Kahn 위상정렬 순환 검출 (명세 4.3)
  */
-import { PlanSchema, type SubtaskSpec } from './types';
+import { PlanSchema, type SubtaskSpec } from './types.ts';
 
 export interface ParsedPlanResult {
   ok: true;

@@ -3,7 +3,9 @@ import assert from 'node:assert/strict';
 import {
   AGENT_ROLE_META,
   buildRoleAssignment,
+  findDuplicateSlotAccounts,
   getDefaultSkillsForRole,
+  resolveSafeSlotLinkUrl,
   resolveSlotLoginUrl,
   ROLE_TEAM_PRESETS,
   summarizeSlotRoles,
@@ -72,6 +74,74 @@ test('roles: 각 역할의 기본 스킬과 슬롯 로그인 URL 결정 규칙 �
   );
 });
 
+test('roles: resolveSafeSlotLinkUrl은 9개 기본 슬롯 서비스 URL을 정확히 매핑하고 사용자 지정 URL 우선·위험 스킴을 차단한다', () => {
+  const slots = createDefaultSlots();
+  const siteMap = Object.fromEntries(DEFAULT_SITE_ADAPTERS.map((s) => [s.id, s]));
+
+  // 1) 기본 9개 슬롯이 각 서비스 URL과 1:1 일치하는지 검증
+  const expectedBySlot: Record<number, string> = {
+    1: 'https://chatgpt.com/',
+    2: 'https://claude.ai/new',
+    3: 'https://chat.deepseek.com/',
+    4: 'https://gemini.google.com/app',
+    5: 'https://grok.com/',
+    6: 'https://claude.ai/new',
+    7: 'https://www.perplexity.ai/',
+    8: 'https://copilot.microsoft.com/',
+    9: 'https://chat.mistral.ai/chat',
+  };
+  assert.equal(slots.length, 9);
+  for (const slot of slots) {
+    const resolved = resolveSafeSlotLinkUrl(slot, siteMap[slot.siteId]?.url);
+    assert.equal(resolved, expectedBySlot[slot.id], `슬롯 #${slot.id} URL 불일치`);
+  }
+
+  // 2) 사용자 지정 loginUrl 우선 적용
+  assert.equal(
+    resolveSafeSlotLinkUrl(
+      { siteId: 'chatgpt', loginUrl: 'https://chatgpt.com/auth/login', customUrl: 'https://example.com/' },
+      'https://chatgpt.com/'
+    ),
+    'https://chatgpt.com/auth/login'
+  );
+
+  // 3) custom 사이트는 customUrl 사용
+  assert.equal(
+    resolveSafeSlotLinkUrl(
+      { siteId: 'custom', customUrl: 'https://internal-ai.company.kr/chat' },
+      'https://example.com/'
+    ),
+    'https://internal-ai.company.kr/chat'
+  );
+
+  // 4) javascript:, data:, vbscript:, file: 등 위험 스킴은 링크를 생성하지 않음(null 반환)
+  const dangerousSchemes = [
+    'javascript:alert(1)',
+    'JAVASCRIPT:void(0)',
+    '  javascript:document.cookie ',
+    'data:text/html,<script>alert(1)</script>',
+    'vbscript:msgbox(1)',
+    'file:///C:/Windows/System32/cmd.exe',
+  ];
+  for (const bad of dangerousSchemes) {
+    assert.equal(
+      resolveSafeSlotLinkUrl({ siteId: 'chatgpt', loginUrl: bad }, 'https://chatgpt.com/'),
+      null,
+      `위험 loginUrl이 차단되지 않음: ${bad}`
+    );
+    assert.equal(
+      resolveSafeSlotLinkUrl({ siteId: 'custom', customUrl: bad }, 'https://example.com/'),
+      null,
+      `위험 customUrl이 차단되지 않음: ${bad}`
+    );
+    assert.equal(
+      resolveSafeSlotLinkUrl({ siteId: 'chatgpt' }, bad),
+      null,
+      `위험 siteUrl이 차단되지 않음: ${bad}`
+    );
+  }
+});
+
 test('layout: 단일 슬롯 로그인 창 배치 스크립트 생성 및 명령 주입 차단', () => {
   const slot = {
     ...createDefaultSlots()[0],
@@ -115,3 +185,22 @@ test('types: SlotUpdateSchema와 RolePlanApplySchema 신규 필드 검증', () =
   assert.equal(okPlan.counts.dev, 4);
   assert.throws(() => RolePlanApplySchema.parse({ counts: { dev: 12 } }));
 });
+
+test('roles: findDuplicateSlotAccounts는 동일 서비스 중복 계정만 탐지하고 빈 값·비활성·타 서비스는 무시한다', () => {
+  const result = findDuplicateSlotAccounts([
+    { id: 1, enabled: true, siteId: 'chatgpt', accountId: 'Team@Company.com' },
+    { id: 2, enabled: true, siteId: 'chatgpt', accountId: '  team@company.com  ' },
+    { id: 3, enabled: false, siteId: 'chatgpt', accountId: 'team@company.com' },
+    { id: 4, enabled: true, siteId: 'claude', accountId: 'team@company.com' },
+    { id: 5, enabled: true, siteId: 'chatgpt', accountId: '' },
+    { id: 6, enabled: true, siteId: 'chatgpt', accountId: '   ' },
+  ]);
+
+  assert.equal(result.size, 2);
+  assert.deepEqual(result.get(1)?.peerSlotIds, [2]);
+  assert.deepEqual(result.get(2)?.peerSlotIds, [1]);
+  assert.equal(result.has(3), false);
+  assert.equal(result.has(4), false);
+  assert.equal(result.has(5), false);
+});
+

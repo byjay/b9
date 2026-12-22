@@ -2,8 +2,10 @@
  * MultiWeb Grid 9 핵심 도메인 타입 및 Zod 스키마 정의
  */
 import { z } from 'zod';
+import { isSafeChromiumBrowserPath, isSafeDetectedBrowserPath } from './skillLabels.ts';
 
 export type BrowserEngine = 'chromium' | 'gecko';
+export type BrowserDetectSource = 'registry' | 'filesystem' | 'path' | 'imported' | 'custom' | 'catalog';
 
 export interface DetectedBrowser {
   id: string;
@@ -13,6 +15,9 @@ export interface DetectedBrowser {
   engine: BrowserEngine;
   cdp: boolean;
   unsupportedReason?: string;
+  installed?: boolean;
+  source?: BrowserDetectSource;
+  detectedAt?: string | null;
 }
 
 export type SlotRunMode = 'web' | 'api';
@@ -137,6 +142,7 @@ export interface SlotRuntime {
   lastError: string | null;
   lastOutputPreview: string;
   activeTasks: number;
+  lastJobTokens?: number | null;
 }
 
 export interface SlotStats {
@@ -219,6 +225,27 @@ export interface TaskRecord {
   error: string | null;
   feedback?: 'good' | 'bad' | null;
   roleTag?: string; // 토론 A~E 또는 파이프라인 단계
+  tokensUsed?: number;
+}
+
+export type TokenEfficiencyMode = 'eco_1_9' | 'balanced' | 'standard';
+
+export interface TokenEfficiencyReport {
+  mode: TokenEfficiencyMode;
+  activeSlots: number;
+  actualInputTokens: number;
+  actualOutputTokens: number;
+  actualTotalTokens: number;
+  naiveBaselineTokens: number;
+  savedTokens: number;
+  savingsPercent: number;
+  reductionFactor: number;
+  cacheHits: number;
+  dedupedLines: number;
+  dedupedSubtasks?: number;
+  localZeroTokenMerge?: boolean;
+  perSlotMaxOutputTokens: number;
+  apiBilledTokens: number;
 }
 
 export interface JobRecord {
@@ -228,6 +255,8 @@ export interface JobRecord {
   mode: OrchestrationMode;
   workMode?: WorkMode;
   crossVerify?: boolean;
+  tokenMode?: TokenEfficiencyMode;
+  tokenReport?: TokenEfficiencyReport | null;
   goal: string;
   status: JobStatus;
   engine: 'gemini' | 'mock';
@@ -240,6 +269,7 @@ export interface JobRecord {
   notice: string | null;
   debateRounds?: number;
   totalTokens?: number;
+  slotTokens?: Record<number, number>;
 }
 
 export interface GridEvent {
@@ -290,7 +320,7 @@ export const AppConfigSchema = z.object({
     '%LOCALAPPDATA%\\Programs\\Opera\\opera.exe',
   ]),
   closeBrowsersOnExit: z.boolean().default(true),
-  tosAccepted: z.boolean().default(false),
+  tosAccepted: z.boolean().default(true),
 });
 
 export const SubtaskSchema = z.object({
@@ -308,11 +338,28 @@ export const PlanSchema = z.object({
   subtasks: z.array(SubtaskSchema).min(1).max(8),
 });
 
+const httpUrlRequiredField = z
+  .string()
+  .trim()
+  .min(1, 'URL을 입력해 주세요.')
+  .max(500)
+  .refine(
+    (v) => {
+      try {
+        const parsed = new URL(v);
+        return parsed.protocol === 'http:' || parsed.protocol === 'https:';
+      } catch {
+        return false;
+      }
+    },
+    { message: 'URL은 http:// 또는 https:// 형식이어야 합니다.' }
+  );
+
 export const SiteAdapterSchema = z.object({
   id: z.string().regex(/^[a-z0-9_-]+$/, '사이트 ID는 영문 소문자, 숫자, -, _만 허용됩니다.'),
   name: z.string().min(1).max(80),
-  url: z.string().min(1).max(500),
-  newChatUrl: z.string().min(1).max(500),
+  url: httpUrlRequiredField,
+  newChatUrl: httpUrlRequiredField,
   selectors: z.object({
     input: z.string().default(''),
     send: z.string().default(''),
@@ -362,6 +409,8 @@ const httpUrlOptionalField = z
   )
   .optional();
 
+export { isSafeChromiumBrowserPath };
+
 export const SlotUpdateSchema = z
   .object({
     enabled: z.boolean().optional(),
@@ -379,7 +428,10 @@ export const SlotUpdateSchema = z
     browserPath: z
       .string()
       .max(300)
-      .refine((v) => !/[\r\n"&|<>^!]/.test(v), '브라우저 경로에 허용되지 않은 제어 문자가 포함되어 있습니다.')
+      .refine(
+        (v) => isSafeChromiumBrowserPath(v),
+        '허용된 로컬 크로미움 브라우저(.exe) 경로만 지정할 수 있습니다(UNC 경로 및 임의 실행파일 차단).'
+      )
       .optional(),
     profileDir: z
       .string()
@@ -417,34 +469,36 @@ export const RolePlanApplySchema = z.object({
   enableAssignedOnly: z.boolean().optional(),
 });
 
-export const ALL_SKILL_TAGS = [
-  'planning',
-  'research',
-  'coding',
-  'architecture',
-  'design',
-  'marketing',
-  'build',
-  'review',
-  'writing',
-  'analysis',
-  'translation',
-  'qa',
-  'general',
-] as const;
+export const CustomBrowserSchema = z.object({
+  id: z
+    .string()
+    .trim()
+    .regex(/^[a-z0-9_-]{2,40}$/, '브라우저 ID는 영문 소문자·숫자·_- 2~40자여야 합니다.')
+    .optional(),
+  name: z.string().trim().min(1, '브라우저 이름을 입력하세요.').max(80),
+  exePath: z
+    .string()
+    .trim()
+    .min(3)
+    .max(300)
+    .refine(
+      (v) => isSafeDetectedBrowserPath(v),
+      '허용된 로컬 브라우저 실행 파일 경로만 등록할 수 있습니다(UNC 경로·임의 실행파일 차단).'
+    ),
+  version: z.string().trim().max(40).optional(),
+  engine: z.enum(['chromium', 'gecko']).default('chromium'),
+  cdp: z.boolean().optional(),
+});
 
-export const SKILL_LABELS: Record<string, string> = {
-  planning: '기획·분해',
-  research: '리서치',
-  coding: '개발·구현',
-  architecture: '아키텍처',
-  design: '디자인·UX',
-  marketing: '마케팅·그로스',
-  build: '빌드·배포',
-  review: '감리·검증',
-  writing: '문서·카피',
-  analysis: '데이터 분석',
-  translation: '번역·요약',
-  qa: 'QA·테스트',
-  general: '범용',
-};
+export const ImportBrowsersSchema = z.object({
+  browsers: z.array(CustomBrowserSchema).min(1, '가져올 브라우저 항목이 없습니다.').max(60),
+});
+
+export const AutoAssignBrowsersSchema = z.object({
+  strategy: z.enum(['round-robin', 'single']).default('round-robin'),
+  browserId: z.string().trim().min(1).max(40).optional(),
+  installedOnly: z.boolean().default(false),
+});
+
+export { ALL_SKILL_TAGS, SKILL_LABELS, isSafeDetectedBrowserPath } from './skillLabels.ts';
+

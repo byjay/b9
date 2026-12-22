@@ -1,7 +1,7 @@
 /**
  * 에이전트 역할(개발 · 감리 · 디자인 · 마케팅 · 빌드 · 기획 · 리서치) 정의 및 9슬롯 팀 편성 순수 로직
  */
-import type { AgentRole, SlotConfig } from './types';
+import type { AgentRole, SlotConfig } from './types.ts';
 
 export interface AgentRoleMeta {
   id: AgentRole;
@@ -223,7 +223,43 @@ export function getDefaultSkillsForRole(role: AgentRole): string[] {
   return [...(AGENT_ROLE_META[role]?.defaultSkills ?? ['general'])];
 }
 
-/** 슬롯의 기본 로그인 URL을 결정한다 (slot.loginUrl -> customUrl -> site.url). */
+/** http:// 또는 https:// 스킴만 허용하고 javascript:/data:/vbscript: 등 위험 스킴은 차단한다. */
+export function isSafeHttpUrl(raw?: string): string | null {
+  const trimmed = raw?.trim();
+  if (!trimmed) return null;
+  try {
+    const parsed = new URL(trimmed);
+    if (parsed.protocol === 'http:' || parsed.protocol === 'https:') {
+      return parsed.toString();
+    }
+    return null;
+  } catch {
+    return null;
+  }
+}
+
+/**
+ * 슬롯 카드·모달의 직접 이동 링크(<a href>)용 안전 URL을 결정한다.
+ * 우선순위: 사용자 지정 로그인 URL(slot.loginUrl) -> custom 사이트 URL(slot.customUrl) -> 서비스 기본 URL(siteUrl).
+ * 명시된 URL이 javascript: 등 위험 스킴이거나 유효한 http/https URL이 없으면 null을 반환해 링크를 만들지 않는다.
+ */
+export function resolveSafeSlotLinkUrl(
+  slot: Pick<SlotConfig, 'siteId' | 'customUrl' | 'loginUrl'>,
+  siteUrl?: string
+): string | null {
+  if (slot.loginUrl?.trim()) {
+    return isSafeHttpUrl(slot.loginUrl);
+  }
+  if (slot.siteId === 'custom' && slot.customUrl?.trim()) {
+    return isSafeHttpUrl(slot.customUrl);
+  }
+  if (siteUrl?.trim()) {
+    return isSafeHttpUrl(siteUrl);
+  }
+  return null;
+}
+
+/** 슬롯의 기본 로그인 URL을 결정한다 (slot.loginUrl -> customUrl -> site.url -> 안전 폴백). */
 export function resolveSlotLoginUrl(
   slot: Pick<SlotConfig, 'siteId' | 'customUrl' | 'loginUrl'>,
   siteUrl?: string
@@ -235,15 +271,46 @@ export function resolveSlotLoginUrl(
     'https://chatgpt.com/',
   ];
   for (const raw of candidates) {
-    if (!raw) continue;
-    try {
-      const parsed = new URL(raw);
-      if (parsed.protocol === 'http:' || parsed.protocol === 'https:') {
-        return parsed.toString();
-      }
-    } catch {
-      // 다음 후보 시도
-    }
+    const safe = isSafeHttpUrl(raw);
+    if (safe) return safe;
   }
   return 'https://chatgpt.com/';
+}
+
+export interface DuplicateSlotAccountInfo {
+  siteId: string;
+  accountId: string;
+  peerSlotIds: number[];
+}
+
+/**
+ * 활성 슬롯 중 같은 AI 서비스(siteId)에 동일한 계정 ID(대소문자·공백 무시)가 중복 배정된 슬롯을 탐지한다.
+ * 빈 계정 ID나 비활성 슬롯은 제외한다.
+ */
+export function findDuplicateSlotAccounts(
+  slots: Array<Pick<SlotConfig, 'id' | 'enabled' | 'siteId' | 'accountId'>>
+): Map<number, DuplicateSlotAccountInfo> {
+  const groups = new Map<string, Array<{ id: number; siteId: string; accountId: string }>>();
+  for (const slot of slots) {
+    if (!slot.enabled) continue;
+    const trimmed = (slot.accountId ?? '').trim();
+    if (!trimmed) continue;
+    const key = `${slot.siteId}::${trimmed.toLowerCase()}`;
+    const list = groups.get(key) ?? [];
+    list.push({ id: slot.id, siteId: slot.siteId, accountId: trimmed });
+    groups.set(key, list);
+  }
+
+  const duplicates = new Map<number, DuplicateSlotAccountInfo>();
+  for (const list of groups.values()) {
+    if (list.length < 2) continue;
+    for (const item of list) {
+      duplicates.set(item.id, {
+        siteId: item.siteId,
+        accountId: item.accountId,
+        peerSlotIds: list.filter((other) => other.id !== item.id).map((other) => other.id),
+      });
+    }
+  }
+  return duplicates;
 }

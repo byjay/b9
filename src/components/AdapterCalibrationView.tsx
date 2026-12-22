@@ -2,6 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { Check, Crosshair, RotateCcw, Save } from 'lucide-react';
 import type { SiteAdapterConfig } from '../core/types';
 import { generateRobustSelector, type DomElementDescriptor } from '../core/selectorGen';
+import { isSafeHttpUrl } from '../core/roles';
 
 interface AdapterCalibrationViewProps {
   sites: Record<string, SiteAdapterConfig>;
@@ -83,6 +84,7 @@ export const AdapterCalibrationView: React.FC<AdapterCalibrationViewProps> = ({
   } | null>(null);
   const [saving, setSaving] = useState(false);
   const [savedToast, setSavedToast] = useState<string | null>(null);
+  const [saveError, setSaveError] = useState<string | null>(null);
 
   useEffect(() => {
     if (initialSiteId && sites[initialSiteId]) {
@@ -98,6 +100,8 @@ export const AdapterCalibrationView: React.FC<AdapterCalibrationViewProps> = ({
     setMaxInputChars(s.maxInputChars);
     setStableMs(s.stableMs);
     setSelectors(s.selectors);
+    setSaveError(null);
+    setSavedToast(null);
   }, [selectedId, sites]);
 
   const fixture = MOCK_FIXTURES.find((f) => f.id === fixtureId)!;
@@ -120,8 +124,21 @@ export const AdapterCalibrationView: React.FC<AdapterCalibrationViewProps> = ({
   };
 
   const handleSave = async () => {
-    setSaving(true);
     setSavedToast(null);
+    setSaveError(null);
+    if (!isSafeHttpUrl(url)) {
+      setSaveError('사이트 URL은 유효한 http:// 또는 https:// 주소여야 합니다.');
+      return;
+    }
+    if (!Number.isInteger(maxInputChars) || maxInputChars < 500 || maxInputChars > 200000) {
+      setSaveError('최대 입력 문자 수(maxInputChars)는 500~200,000 사이의 정수여야 합니다.');
+      return;
+    }
+    if (!Number.isInteger(stableMs) || stableMs < 500 || stableMs > 30000) {
+      setSaveError('텍스트 안정 기준(stableMs)은 500~30,000 사이의 정수여야 합니다.');
+      return;
+    }
+    setSaving(true);
     try {
       await onSaveSite(selectedId, {
         url: url.trim(),
@@ -130,9 +147,11 @@ export const AdapterCalibrationView: React.FC<AdapterCalibrationViewProps> = ({
         stableMs,
         selectors,
         calibratedAt: selectors.input ? new Date().toISOString() : null,
-        browserVersion: selectors.input ? 'Chromium 136' : null,
+        browserVersion: null,
       });
       setSavedToast(`config/sites/${selectedId}.json에 보정 결과가 저장되었습니다.`);
+    } catch (err) {
+      setSaveError(err instanceof Error ? err.message : '어댑터 설정 저장에 실패했습니다.');
     } finally {
       setSaving(false);
     }
@@ -225,6 +244,8 @@ export const AdapterCalibrationView: React.FC<AdapterCalibrationViewProps> = ({
                 <input
                   id="site-max-chars"
                   type="number"
+                  min={500}
+                  max={200000}
                   value={maxInputChars}
                   onChange={(e) => setMaxInputChars(Number(e.target.value))}
                   className="mt-1 block w-full rounded-md border border-slate-300 bg-white px-3 py-1.5 font-mono text-xs tabular-nums text-slate-900 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-100"
@@ -237,6 +258,8 @@ export const AdapterCalibrationView: React.FC<AdapterCalibrationViewProps> = ({
                 <input
                   id="site-stable-ms"
                   type="number"
+                  min={500}
+                  max={30000}
                   value={stableMs}
                   onChange={(e) => setStableMs(Number(e.target.value))}
                   className="mt-1 block w-full rounded-md border border-slate-300 bg-white px-3 py-1.5 font-mono text-xs tabular-nums text-slate-900 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-100"
@@ -272,6 +295,15 @@ export const AdapterCalibrationView: React.FC<AdapterCalibrationViewProps> = ({
                 </div>
               ))}
             </div>
+
+            {saveError && (
+              <div
+                role="alert"
+                className="rounded-md border border-red-300 bg-red-50 px-3 py-2 text-xs text-red-700 dark:border-red-900 dark:bg-red-950/60 dark:text-red-300"
+              >
+                {saveError}
+              </div>
+            )}
 
             {savedToast && (
               <div className="flex items-center gap-1.5 rounded-md border border-emerald-300 bg-emerald-50 px-3 py-2 text-xs text-emerald-700 dark:border-emerald-900 dark:bg-emerald-950/50 dark:text-emerald-300">

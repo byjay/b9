@@ -1,0 +1,42 @@
+{
+  "appId": "com.multiwebgrid9.desktop",
+  "productName": "MultiWeb Grid 9",
+  "copyright": "Copyright (c) 2026 MultiWeb Grid 9",
+  "directories": {
+    "output": "release"
+  },
+  "files": [
+    "dist/**/*",
+    "dist-server/**/*",
+    "electron/**/*",
+    "config/**/*",
+    "package.json",
+    "!node_modules/**/*"
+  ],
+  "asar": true,
+  "win": {
+    "target": [
+      {
+        "target": "nsis",
+        "arch": ["x64"]
+      },
+      {
+        "target": "portable",
+        "arch": ["x64"]
+      }
+    ],
+    "artifactName": "${productName}-${target}-${version}-${arch}.${ext}"
+  },
+  "nsis": {
+    "oneClick": false,
+    "allowElevation": true,
+    "allowToChangeInstallationDirectory": true,
+    "createDesktopShortcut": true,
+    "createStartMenuShortcut": true,
+    "shortcutName": "MultiWeb Grid 9",
+    "artifactName": "MultiWeb-Grid-9-Setup-${version}.exe"
+  },
+  "portable": {
+    "artifactName": "MultiWeb-Grid-9-Portable-${version}.exe"
+  }
+}

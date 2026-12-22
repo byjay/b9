@@ -5,24 +5,59 @@ import 'dotenv/config';
 import express from 'express';
 import path from 'node:path';
 import fs from 'node:fs';
-import { createServer as createViteServer } from 'vite';
 import { z } from 'zod';
-import { gridStore } from './server/store';
-import { cancelOrchestrationJob, startOrchestrationJob } from './server/orchestrator';
+import { gridStore } from './server/store.ts';
+import { cancelOrchestrationJob, startOrchestrationJob } from './server/orchestrator.ts';
 import {
   computeGridLayout,
   generateSingleSlotBatchScript,
   generateWindowsBatchScript,
   SCREEN_PRESETS,
-} from './src/core/layout';
-import { buildIsolatedProfileDir } from './src/core/detector';
-import { RolePlanApplySchema } from './src/core/types';
+} from './src/core/layout.ts';
+import {
+  buildIsolatedProfileDir,
+  classifyBrowserExe,
+  generateWindowsBrowserScannerBat,
+} from './src/core/detector.ts';
+import {
+  AutoAssignBrowsersSchema,
+  CustomBrowserSchema,
+  ImportBrowsersSchema,
+  RolePlanApplySchema,
+} from './src/core/types.ts';
+import {
+  generateWindowsExeBuilderBat,
+  normalizeSlugId,
+  scanLocalInstalledBrowsers,
+} from './server/browserScanner.ts';
+import {
+  liveBrowserPool,
+  type LivePaneMetadata,
+} from './server/liveBrowserPool.ts';
+import { validateSafePublicBrowserUrl } from './src/core/browserUrlGuard.ts';
 
-const PORT = 3000;
+const PORT = Number(process.env.PORT) || 3000;
 
 async function createApp() {
   const app = express();
   app.use(express.json({ limit: '2mb' }));
+  app.use(
+    (
+      err: unknown,
+      _req: express.Request,
+      res: express.Response,
+      next: express.NextFunction
+    ) => {
+      const errObj = err as { status?: number; type?: string } | null;
+      if (errObj?.type === 'entity.too.large' || errObj?.status === 413) {
+        return res.status(413).json({ error: '요청 본문이 너무 큽니다 (최대 2MB).' });
+      }
+      if (err instanceof SyntaxError && 'body' in err) {
+        return res.status(400).json({ error: '유효하지 않은 JSON 요청 본문입니다.' });
+      }
+      return next(err);
+    }
+  );
 
   const formatErr = (err: unknown, fallback: string) =>
     err instanceof z.ZodError
@@ -31,21 +66,89 @@ async function createApp() {
         ? err.message
         : fallback;
 
-  // Origin 검증 (명세 6.4: 외부 출처의 상태 변경 API 요청 차단)
+  const parseSlotIdParam = (raw: string): number | null => {
+    const id = Number(raw);
+    return Number.isInteger(id) && id >= 1 && id <= 9 ? id : null;
+  };
+
+  // IP별 슬라이딩 윈도우 레이트리밋 (상태 변경 API 보호 · 메모리 상한 적용)
+  const rateLimitBuckets = new Map<string, number[]>();
+  const MAX_RATE_LIMIT_BUCKETS = 1000;
+  const checkRateLimit = (key: string, maxRequests: number, windowMs: number): number | null => {
+    const now = Date.now();
+    const cutoff = now - windowMs;
+    const recent = (rateLimitBuckets.get(key) ?? []).filter((ts) => ts >= cutoff);
+    if (recent.length >= maxRequests) {
+      rateLimitBuckets.set(key, recent);
+      return Math.max(1, Math.ceil((recent[0] + windowMs - now) / 1000));
+    }
+    recent.push(now);
+    rateLimitBuckets.set(key, recent);
+    if (rateLimitBuckets.size > 500) {
+      for (const [bucketKey, timestamps] of rateLimitBuckets) {
+        if (timestamps.length === 0 || timestamps[timestamps.length - 1] < cutoff) {
+          rateLimitBuckets.delete(bucketKey);
+        }
+      }
+      while (rateLimitBuckets.size > MAX_RATE_LIMIT_BUCKETS) {
+        const oldestKey = rateLimitBuckets.keys().next().value;
+        if (oldestKey === undefined) break;
+        rateLimitBuckets.delete(oldestKey);
+      }
+    }
+    return null;
+  };
+
+  const trustProxy = process.env.TRUST_PROXY === '1' || process.env.TRUST_PROXY === 'true';
+
+  // 상태 변경 API 보안 가드: 커스텀 헤더(X-Requested-With) 필수 + Origin 엄격 검증 + 레이트리밋
   app.use('/api', (req, res, next) => {
     if (req.method === 'GET' || req.method === 'HEAD' || req.method === 'OPTIONS') {
       return next();
     }
+
+    if (req.headers['x-requested-with'] !== 'MultiGrid9') {
+      return res
+        .status(403)
+        .json({ error: '허용되지 않은 요청입니다(필수 요청 헤더 누락).' });
+    }
+
     const origin = req.headers.origin;
     if (origin) {
       try {
         const parsedOrigin = new URL(origin);
         const host = req.headers.host;
-        const appUrl = process.env.APP_URL ? new URL(process.env.APP_URL) : null;
-        const isSameHost = Boolean(host && parsedOrigin.host === host);
+        const forwardedHost =
+          trustProxy && typeof req.headers['x-forwarded-host'] === 'string'
+            ? req.headers['x-forwarded-host'].split(',')[0].trim()
+            : '';
+
+        let appOrigin: string | null = null;
+        let pairedPreviewOrigin: string | null = null;
+        if (process.env.APP_URL) {
+          try {
+            const appUrl = new URL(process.env.APP_URL);
+            appOrigin = appUrl.origin;
+            if (appUrl.hostname.startsWith('ais-dev-')) {
+              pairedPreviewOrigin = `${appUrl.protocol}//${appUrl.host.replace(/^ais-dev-/, 'ais-pre-')}`;
+            } else if (appUrl.hostname.startsWith('ais-pre-')) {
+              pairedPreviewOrigin = `${appUrl.protocol}//${appUrl.host.replace(/^ais-pre-/, 'ais-dev-')}`;
+            }
+          } catch {
+            // 잘못된 APP_URL 환경변수는 무시하고 호스트 비교로 폴백
+          }
+        }
+
+        const isSameHost = Boolean(
+          (host && parsedOrigin.host === host) ||
+            (forwardedHost && parsedOrigin.host === forwardedHost)
+        );
         const isLoopback =
           parsedOrigin.hostname === 'localhost' || parsedOrigin.hostname === '127.0.0.1';
-        const isAppOrigin = Boolean(appUrl && parsedOrigin.origin === appUrl.origin);
+        const isAppOrigin = Boolean(
+          (appOrigin && parsedOrigin.origin === appOrigin) ||
+            (pairedPreviewOrigin && parsedOrigin.origin === pairedPreviewOrigin)
+        );
         if (!isSameHost && !isLoopback && !isAppOrigin) {
           return res.status(403).json({ error: '허용되지 않은 출처(Origin)의 요청입니다.' });
         }
@@ -53,6 +156,26 @@ async function createApp() {
         return res.status(403).json({ error: '유효하지 않은 Origin 헤더입니다.' });
       }
     }
+
+    const forwardedFor =
+      trustProxy && typeof req.headers['x-forwarded-for'] === 'string'
+        ? req.headers['x-forwarded-for'].split(',')[0].trim()
+        : '';
+    const clientIp = forwardedFor || req.socket.remoteAddress || 'unknown';
+    const isJobCreate = req.method === 'POST' && req.path === '/jobs';
+    const isBrowserFrameInteractive = req.path.startsWith('/browser-frames/');
+    const retryAfter = isJobCreate
+      ? checkRateLimit(`jobs:${clientIp}`, 20, 60_000)
+      : isBrowserFrameInteractive
+        ? checkRateLimit(`frames:${clientIp}`, 600, 60_000)
+        : checkRateLimit(`mut:${clientIp}`, 120, 60_000);
+    if (retryAfter !== null) {
+      res.setHeader('Retry-After', String(retryAfter));
+      return res
+        .status(429)
+        .json({ error: `요청이 너무 많습니다. ${retryAfter}초 후 다시 시도해 주세요.` });
+    }
+
     return next();
   });
 
@@ -60,18 +183,41 @@ async function createApp() {
     res.json({ ok: true, status: 'ready' });
   });
 
-  // 실시간 상태 푸시용 SSE 스트림
+  // 실시간 상태 푸시용 SSE 스트림 (연결 상한 + 안전 정리)
+  let activeSseClients = 0;
+  const MAX_SSE_CLIENTS = 50;
+
   app.get('/api/stream', (req, res) => {
+    if (activeSseClients >= MAX_SSE_CLIENTS) {
+      return res.status(503).json({ error: '실시간 스트림 동시 연결 한도를 초과했습니다.' });
+    }
+    activeSseClients += 1;
+
     res.setHeader('Content-Type', 'text/event-stream');
     res.setHeader('Cache-Control', 'no-cache');
     res.setHeader('Connection', 'keep-alive');
     res.flushHeaders?.();
 
-    const sendEvent = (payload: unknown) => {
-      res.write(`data: ${JSON.stringify(payload)}\n\n`);
+    let cleaned = false;
+    const cleanup = () => {
+      if (cleaned) return;
+      cleaned = true;
+      activeSseClients = Math.max(0, activeSseClients - 1);
+      clearInterval(heartbeat);
+      gridStore.off('update', onUpdate);
     };
 
-    sendEvent({ type: 'init', snapshot: gridStore.getSnapshot() });
+    const sendEvent = (payload: unknown) => {
+      if (cleaned || res.writableEnded || res.destroyed) {
+        cleanup();
+        return;
+      }
+      try {
+        res.write(`data: ${JSON.stringify(payload)}\n\n`);
+      } catch {
+        cleanup();
+      }
+    };
 
     const onUpdate = (payload: unknown) => {
       sendEvent(payload);
@@ -79,13 +225,22 @@ async function createApp() {
     gridStore.on('update', onUpdate);
 
     const heartbeat = setInterval(() => {
-      res.write(': ping\n\n');
+      if (cleaned || res.writableEnded || res.destroyed) {
+        cleanup();
+        return;
+      }
+      try {
+        res.write(': ping\n\n');
+      } catch {
+        cleanup();
+      }
     }, 20000);
 
-    req.on('close', () => {
-      clearInterval(heartbeat);
-      gridStore.off('update', onUpdate);
-    });
+    sendEvent({ type: 'init', snapshot: gridStore.getSnapshot() });
+
+    req.on('close', cleanup);
+    res.on('close', cleanup);
+    res.on('error', cleanup);
   });
 
   // 전체 상태 스냅샷 조회
@@ -140,7 +295,10 @@ async function createApp() {
   // 슬롯 제어 액션 (launch, stop, restart, front, pause, resume, reset-profile, 상태 시뮬레이션)
   app.post('/api/slots/:id/:action', (req, res) => {
     try {
-      const slotId = Number(req.params.id);
+      const slotId = parseSlotIdParam(req.params.id);
+      if (slotId === null) {
+        return res.status(400).json({ error: '슬롯 번호는 1~9 사이여야 합니다.' });
+      }
       const action = req.params.action;
       const slot = gridStore.getSlot(slotId);
       const rt = gridStore.getRuntime(slotId);
@@ -302,6 +460,90 @@ async function createApp() {
     }
   });
 
+  // PC 설치 브라우저 자동 검색 · 가져오기 · 커스텀 등록 · 9창 자동 배정
+  app.post('/api/browsers/scan', (_req, res) => {
+    try {
+      const result = scanLocalInstalledBrowsers();
+      const browsers =
+        result.browsers.length > 0
+          ? gridStore.mergeBrowsers(result.browsers, `호스트(${result.hostPlatform}) 브라우저 스캔`)
+          : gridStore.getBrowsers();
+      return res.json({
+        hostPlatform: result.hostPlatform,
+        scannedAt: result.scannedAt,
+        detectedCount: result.browsers.length,
+        message: result.message,
+        browsers,
+      });
+    } catch (err) {
+      return res.status(500).json({ error: formatErr(err, 'PC 브라우저 스캔 실패') });
+    }
+  });
+
+  app.post('/api/browsers/import', (req, res) => {
+    try {
+      const parsed = ImportBrowsersSchema.parse(req.body ?? {});
+      const scannedAt = new Date().toISOString();
+      const mapped = parsed.browsers.map((b, idx) => {
+        const meta = classifyBrowserExe(b.exePath);
+        const engine = b.engine ?? meta?.engine ?? 'chromium';
+        const cdp = b.cdp ?? (engine === 'chromium');
+        const id = b.id ?? meta?.id ?? normalizeSlugId(b.name, `pc-browser-${idx + 1}`);
+        return {
+          id,
+          name: b.name.trim(),
+          exePath: b.exePath.trim(),
+          version: b.version?.trim() || 'detected',
+          engine,
+          cdp,
+          unsupportedReason: cdp
+            ? undefined
+            : 'Gecko 엔진은 크로미움 CDP 자동 제어를 지원하지 않습니다(외부 창 실행만 가능).',
+          installed: true,
+          source: 'imported' as const,
+          detectedAt: scannedAt,
+        };
+      });
+      const browsers = gridStore.mergeBrowsers(mapped, 'Windows PC 스캔 결과 가져오기');
+      return res.json({ importedCount: mapped.length, browsers });
+    } catch (err) {
+      return res.status(400).json({ error: formatErr(err, '브라우저 목록 가져오기 실패') });
+    }
+  });
+
+  app.post('/api/browsers/custom', (req, res) => {
+    try {
+      const parsed = CustomBrowserSchema.parse(req.body ?? {});
+      const browser = gridStore.addCustomBrowser(parsed);
+      return res.status(201).json({ browser, browsers: gridStore.getBrowsers() });
+    } catch (err) {
+      return res.status(400).json({ error: formatErr(err, '브라우저 등록 실패') });
+    }
+  });
+
+  app.delete('/api/browsers/custom/:id', (req, res) => {
+    try {
+      const browsers = gridStore.removeCustomBrowser(req.params.id);
+      return res.json({ browsers });
+    } catch (err) {
+      return res.status(400).json({ error: formatErr(err, '브라우저 삭제 실패') });
+    }
+  });
+
+  app.post('/api/browsers/auto-assign', (req, res) => {
+    try {
+      const parsed = AutoAssignBrowsersSchema.parse(req.body ?? {});
+      const slots = gridStore.autoAssignBrowsersToSlots(
+        parsed.strategy,
+        parsed.browserId,
+        parsed.installedOnly
+      );
+      return res.json({ slots, snapshot: gridStore.getSnapshot() });
+    } catch (err) {
+      return res.status(400).json({ error: formatErr(err, '브라우저 자동 배정 실패') });
+    }
+  });
+
   // 사이트 어댑터 JSON 조회/저장 (보정 결과 포함)
   app.put('/api/sites/:id', (req, res) => {
     try {
@@ -317,6 +559,7 @@ async function createApp() {
     mode: z.enum(['broadcast', 'split', 'pipeline', 'debate', 'ensemble']),
     goal: z.string().trim().min(2, '작업 목표를 2자 이상 입력하세요.').max(10000, '작업 목표는 10,000자 이하로 입력하세요.'),
     engine: z.enum(['gemini', 'mock']).default('mock'),
+    tokenMode: z.enum(['eco_1_9', 'balanced', 'standard']).default('eco_1_9'),
     slots: z.array(z.number().int().min(1).max(9)).optional(),
     commanderSlot: z.number().int().min(1).max(9).optional(),
     mergerSlot: z.number().int().min(1).max(9).nullable().optional(),
@@ -348,7 +591,8 @@ async function createApp() {
           : err instanceof Error
             ? err.message
             : '작업 생성 실패';
-      return res.status(400).json({ error: msg });
+      const status = msg.includes('이미 실행 중인 작업') ? 409 : 400;
+      return res.status(status).json({ error: msg });
     }
   });
 
@@ -363,7 +607,9 @@ async function createApp() {
       const job = cancelOrchestrationJob(req.params.id);
       return res.json({ job });
     } catch (err) {
-      return res.status(400).json({ error: err instanceof Error ? err.message : '취소 실패' });
+      const msg = err instanceof Error ? err.message : '취소 실패';
+      const status = msg.includes('이미 종료된 작업') ? 409 : 400;
+      return res.status(status).json({ error: msg });
     }
   });
 
@@ -405,9 +651,12 @@ async function createApp() {
       basePort: config.basePort,
       controlPort: config.port,
     });
+    if (req.query.format === 'json') {
+      return res.json({ filename: 'start-multigrid9.bat', script });
+    }
     res.setHeader('Content-Type', 'text/plain; charset=utf-8');
     res.setHeader('Content-Disposition', 'attachment; filename="start-multigrid9.bat"');
-    res.send(script);
+    return res.send(script);
   });
 
   // 단일 슬롯 전용 계정 로그인 창 실행 스크립트 (.bat) 다운로드
@@ -430,8 +679,43 @@ async function createApp() {
       basePort: config.basePort,
     });
     const padded = String(slotId).padStart(2, '0');
+    const filename = `slot-${padded}-login.bat`;
+    if (req.query.format === 'json') {
+      const startLine =
+        script
+          .split('\r\n')
+          .find((line) => line.startsWith('start "MultiGrid9-Slot')) ?? '';
+      return res.json({
+        filename,
+        script,
+        command: startLine,
+        profileDir: slot.profileDir,
+      });
+    }
     res.setHeader('Content-Type', 'text/plain; charset=utf-8');
-    res.setHeader('Content-Disposition', `attachment; filename="slot-${padded}-login.bat"`);
+    res.setHeader('Content-Disposition', `attachment; filename="${filename}"`);
+    return res.send(script);
+  });
+
+  app.get('/api/export/browser-scanner', (req, res) => {
+    const script = generateWindowsBrowserScannerBat();
+    const filename = 'scan-pc-browsers.bat';
+    if (req.query.format === 'json') {
+      return res.json({ filename, script });
+    }
+    res.setHeader('Content-Type', 'text/plain; charset=utf-8');
+    res.setHeader('Content-Disposition', `attachment; filename="${filename}"`);
+    return res.send(script);
+  });
+
+  app.get('/api/export/exe-builder', (req, res) => {
+    const script = generateWindowsExeBuilderBat();
+    const filename = 'build-multiweb-grid9-exe.bat';
+    if (req.query.format === 'json') {
+      return res.json({ filename, script });
+    }
+    res.setHeader('Content-Type', 'text/plain; charset=utf-8');
+    res.setHeader('Content-Disposition', `attachment; filename="${filename}"`);
     return res.send(script);
   });
 
@@ -441,28 +725,341 @@ async function createApp() {
     res.json({
       exportedAt: new Date().toISOString(),
       appConfig: gridStore.getConfig(),
+      browsers: gridStore.getBrowsers(),
       sites: gridStore.getSites(),
       slots: gridStore.getSlots(),
       decisions,
     });
   });
 
+  // === 서버 내장 실시간 9창 멀티 브라우저 (Chromium CDP Screencast + 인터랙티브 입력) ===
+  const LiveNavigateSchema = z.object({
+    url: z.string().trim().min(1).max(2048),
+  });
+  const LiveActionSchema = z.object({
+    action: z.enum(['back', 'forward', 'reload', 'capture']),
+  });
+  const LiveResizeSchema = z.object({
+    width: z.number().int().min(480).max(1280),
+    height: z.number().int().min(320).max(820),
+  });
+  const LiveInputSchema = z.discriminatedUnion('type', [
+    z.object({
+      type: z.literal('click'),
+      nx: z.number().min(0).max(1),
+      ny: z.number().min(0).max(1),
+      button: z.enum(['left', 'right']).optional(),
+      clickCount: z.number().int().min(1).max(2).optional(),
+    }),
+    z.object({
+      type: z.literal('move'),
+      nx: z.number().min(0).max(1),
+      ny: z.number().min(0).max(1),
+    }),
+    z.object({
+      type: z.literal('wheel'),
+      nx: z.number().min(0).max(1),
+      ny: z.number().min(0).max(1),
+      deltaX: z.number().min(-1200).max(1200),
+      deltaY: z.number().min(-1200).max(1200),
+    }),
+    z.object({
+      type: z.literal('text'),
+      text: z.string().min(1).max(2000),
+      autoFocus: z.boolean().optional(),
+    }),
+    z.object({
+      type: z.literal('key'),
+      key: z.string().min(1).max(32),
+      code: z.string().max(32).optional(),
+      ctrl: z.boolean().optional(),
+      shift: z.boolean().optional(),
+      alt: z.boolean().optional(),
+    }),
+  ]);
+  const LiveBootAllSchema = z.object({
+    items: z
+      .array(
+        z.object({
+          slotId: z.number().int().min(1).max(9),
+          url: z.string().trim().min(1).max(2048),
+        })
+      )
+      .min(1)
+      .max(9),
+    force: z.boolean().optional(),
+  });
+
+  const LivePromptSchema = z.object({
+    text: z.string().trim().min(1, '전송할 프롬프트를 입력해 주세요.').max(4000, '프롬프트는 4,000자 이하로 입력해 주세요.'),
+    submit: z.boolean().default(true),
+    clearFirst: z.boolean().optional(),
+  });
+  const LiveBroadcastPromptSchema = z.object({
+    slotIds: z.array(z.number().int().min(1).max(9)).min(1).max(9),
+    text: z.string().trim().min(1, '전송할 프롬프트를 입력해 주세요.').max(4000, '프롬프트는 4,000자 이하로 입력해 주세요.'),
+    submit: z.boolean().default(true),
+    clearFirst: z.boolean().optional(),
+  });
+  const LiveCalibrateSchema = z.object({
+    nx: z.number().min(0).max(1),
+    ny: z.number().min(0).max(1),
+  });
+
+  app.get('/api/browser-frames/status', (_req, res) => {
+    res.json(liveBrowserPool.getStatus());
+  });
+
+  let activeFrameSseClients = 0;
+  app.get('/api/browser-frames/stream', (req, res) => {
+    if (activeFrameSseClients >= MAX_SSE_CLIENTS) {
+      return res.status(503).json({ error: '실시간 브라우저 스트림 연결 한도에 도달했습니다.' });
+    }
+    activeFrameSseClients += 1;
+
+    res.setHeader('Content-Type', 'text/event-stream');
+    res.setHeader('Cache-Control', 'no-cache');
+    res.setHeader('Connection', 'keep-alive');
+    res.flushHeaders?.();
+
+    let cleaned = false;
+    const cleanup = () => {
+      if (cleaned) return;
+      cleaned = true;
+      activeFrameSseClients = Math.max(0, activeFrameSseClients - 1);
+      clearInterval(heartbeat);
+      liveBrowserPool.off('update', onUpdate);
+    };
+
+    const writeEvent = (payload: unknown) => {
+      if (cleaned || res.writableEnded || res.destroyed) {
+        cleanup();
+        return;
+      }
+      try {
+        res.write(`data: ${JSON.stringify(payload)}\n\n`);
+      } catch {
+        cleanup();
+      }
+    };
+
+    const onUpdate = (meta: LivePaneMetadata) => writeEvent({ type: 'update', meta });
+    liveBrowserPool.on('update', onUpdate);
+
+    const heartbeat = setInterval(() => {
+      if (cleaned || res.writableEnded || res.destroyed) {
+        cleanup();
+        return;
+      }
+      try {
+        res.write(': ping\n\n');
+      } catch {
+        cleanup();
+      }
+    }, 20_000);
+
+    writeEvent({
+      type: 'init',
+      status: liveBrowserPool.getStatus(),
+      metas: liveBrowserPool.getAllPaneMetas(),
+    });
+
+    req.on('close', cleanup);
+    res.on('close', cleanup);
+    res.on('error', cleanup);
+    return undefined;
+  });
+
+  app.get('/api/browser-frames/:slotId/screenshot', (req, res) => {
+    const slotId = parseSlotIdParam(req.params.slotId);
+    if (slotId === null) {
+      return res.status(400).json({ error: '유효하지 않은 슬롯 번호입니다.' });
+    }
+    const latest = liveBrowserPool.getLatestJpeg(slotId);
+    if (!latest) {
+      return res.status(404).json({ error: '아직 캡처된 화면이 없습니다.' });
+    }
+    res.setHeader('Content-Type', 'image/jpeg');
+    res.setHeader('Cache-Control', 'no-store');
+    return res.send(latest.buffer);
+  });
+
+  app.post('/api/browser-frames/boot-all', (req, res) => {
+    try {
+      const parsed = LiveBootAllSchema.parse(req.body);
+      if (!liveBrowserPool.isAvailable()) {
+        return res.status(503).json({
+          error: '서버 환경에 실행 가능한 내장 Chromium이 없습니다.',
+        });
+      }
+      for (const item of parsed.items) {
+        const check = validateSafePublicBrowserUrl(item.url);
+        if (!check.ok) {
+          return res.status(400).json({ error: `창 #${item.slotId}: ${check.error}` });
+        }
+      }
+      liveBrowserPool.queueBootSlots(parsed.items, { force: Boolean(parsed.force) });
+      return res.json({
+        status: liveBrowserPool.getStatus(),
+        queued: parsed.items.length,
+      });
+    } catch (err) {
+      return res.status(400).json({ error: formatErr(err, '9창 브라우저 부팅 실패') });
+    }
+  });
+
+  app.post('/api/browser-frames/prompt-all', async (req, res) => {
+    try {
+      const parsed = LiveBroadcastPromptSchema.parse(req.body);
+      if (!liveBrowserPool.isAvailable()) {
+        return res.status(503).json({
+          error: '서버 환경에 실행 가능한 내장 Chromium이 없습니다.',
+        });
+      }
+      const outcome = await liveBrowserPool.broadcastPromptToSlots(parsed.slotIds, {
+        text: parsed.text,
+        submit: parsed.submit,
+        clearFirst: parsed.clearFirst,
+      });
+      return res.json(outcome);
+    } catch (err) {
+      return res.status(400).json({ error: formatErr(err, 'AI 대화창 동시 전송 실패') });
+    }
+  });
+
+  app.post('/api/browser-frames/emergency-stop', (_req, res) => {
+    const stopped = liveBrowserPool.emergencyStop();
+    return res.json({ ok: true, ...stopped });
+  });
+
+  app.post('/api/browser-frames/:slotId/navigate', async (req, res) => {
+    try {
+      const slotId = parseSlotIdParam(req.params.slotId);
+      if (slotId === null) {
+        return res.status(400).json({ error: '슬롯 번호는 1~9 사이여야 합니다.' });
+      }
+      const parsed = LiveNavigateSchema.parse(req.body);
+      const meta = await liveBrowserPool.navigate(slotId, parsed.url);
+      return res.json({ meta });
+    } catch (err) {
+      return res.status(400).json({ error: formatErr(err, '페이지 이동 실패') });
+    }
+  });
+
+  app.post('/api/browser-frames/:slotId/action', async (req, res) => {
+    try {
+      const slotId = parseSlotIdParam(req.params.slotId);
+      if (slotId === null) {
+        return res.status(400).json({ error: '슬롯 번호는 1~9 사이여야 합니다.' });
+      }
+      const parsed = LiveActionSchema.parse(req.body);
+      let meta: LivePaneMetadata | null = null;
+      if (parsed.action === 'back') meta = await liveBrowserPool.goBack(slotId);
+      else if (parsed.action === 'forward') meta = await liveBrowserPool.goForward(slotId);
+      else if (parsed.action === 'reload') meta = await liveBrowserPool.reload(slotId);
+      else if (parsed.action === 'capture') {
+        const snap = await liveBrowserPool.captureOnce(slotId);
+        meta = snap ?? liveBrowserPool.getPaneMeta(slotId);
+      }
+      return res.json({ meta });
+    } catch (err) {
+      return res.status(400).json({ error: formatErr(err, '브라우저 제어 실패') });
+    }
+  });
+
+  app.post('/api/browser-frames/:slotId/resize', async (req, res) => {
+    try {
+      const slotId = parseSlotIdParam(req.params.slotId);
+      if (slotId === null) {
+        return res.status(400).json({ error: '슬롯 번호는 1~9 사이여야 합니다.' });
+      }
+      const parsed = LiveResizeSchema.parse(req.body);
+      const meta = await liveBrowserPool.resize(slotId, parsed.width, parsed.height);
+      return res.json({ meta });
+    } catch (err) {
+      return res.status(400).json({ error: formatErr(err, '창 크기 조정 실패') });
+    }
+  });
+
+  app.post('/api/browser-frames/:slotId/input', async (req, res) => {
+    try {
+      const slotId = parseSlotIdParam(req.params.slotId);
+      if (slotId === null) {
+        return res.status(400).json({ error: '슬롯 번호는 1~9 사이여야 합니다.' });
+      }
+      const parsed = LiveInputSchema.parse(req.body);
+      await liveBrowserPool.dispatchInput(slotId, parsed);
+      return res.json({ ok: true });
+    } catch (err) {
+      return res.status(400).json({ error: formatErr(err, '브라우저 입력 전달 실패') });
+    }
+  });
+
+  app.post('/api/browser-frames/:slotId/inspect', async (req, res) => {
+    try {
+      const slotId = parseSlotIdParam(req.params.slotId);
+      if (slotId === null) {
+        return res.status(400).json({ error: '슬롯 번호는 1~9 사이여야 합니다.' });
+      }
+      const meta = await liveBrowserPool.inspectPane(slotId, true);
+      return res.json({ meta });
+    } catch (err) {
+      return res.status(400).json({ error: formatErr(err, '입력창 검사 실패') });
+    }
+  });
+
+  app.post('/api/browser-frames/:slotId/calibrate', async (req, res) => {
+    try {
+      const slotId = parseSlotIdParam(req.params.slotId);
+      if (slotId === null) {
+        return res.status(400).json({ error: '슬롯 번호는 1~9 사이여야 합니다.' });
+      }
+      const parsed = LiveCalibrateSchema.parse(req.body);
+      const meta = await liveBrowserPool.calibrateInputAt(slotId, parsed.nx, parsed.ny);
+      return res.json({ meta });
+    } catch (err) {
+      return res.status(400).json({ error: formatErr(err, '입력창 좌표 보정 실패') });
+    }
+  });
+
+  app.post('/api/browser-frames/:slotId/prompt', async (req, res) => {
+    try {
+      const slotId = parseSlotIdParam(req.params.slotId);
+      if (slotId === null) {
+        return res.status(400).json({ error: '슬롯 번호는 1~9 사이여야 합니다.' });
+      }
+      const parsed = LivePromptSchema.parse(req.body);
+      const result = await liveBrowserPool.sendPromptToSlot(slotId, {
+        text: parsed.text,
+        submit: parsed.submit,
+        clearFirst: parsed.clearFirst,
+      });
+      return res.json({ result });
+    } catch (err) {
+      return res.status(400).json({ error: formatErr(err, 'AI 대화창 입력 전송 실패') });
+    }
+  });
+
   // Vite 미들웨어 (개발) 또는 정적 dist 서빙 (프로덕션)
   if (process.env.NODE_ENV !== 'production') {
+    const { createServer: createViteServer } = await import('vite');
     const vite = await createViteServer({
       server: { middlewareMode: true },
       appType: 'spa',
     });
     app.use(vite.middlewares);
   } else {
-    const distDir = path.resolve(process.cwd(), 'dist');
+    const distDir = process.env.MULTIGRID9_DIST_DIR
+      ? path.resolve(process.env.MULTIGRID9_DIST_DIR)
+      : path.resolve(process.cwd(), 'dist');
     app.use(express.static(distDir));
     app.get('*', (_req, res) => {
       res.sendFile(path.join(distDir, 'index.html'));
     });
   }
 
-  app.listen(PORT, '0.0.0.0', () => {
+  const host = process.env.MULTIGRID9_HOST || '0.0.0.0';
+  app.listen(PORT, host, () => {
     console.log(`MultiWeb Grid 9 관제 서버 실행 중: http://127.0.0.1:${PORT}`);
   });
 }
@@ -470,5 +1067,16 @@ async function createApp() {
 process.on('unhandledRejection', (reason) => {
   console.error('[unhandledRejection]', reason);
 });
+
+const flushAndExit = () => {
+  try {
+    liveBrowserPool.shutdown();
+    gridStore.flushPersist();
+  } finally {
+    process.exit(0);
+  }
+};
+process.on('SIGINT', flushAndExit);
+process.on('SIGTERM', flushAndExit);
 
 void createApp();
