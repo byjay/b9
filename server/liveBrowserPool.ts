@@ -1,8 +1,10 @@
 /**
- * MultiWeb Grid 9 — 저메모리 서버 내장 실시간 멀티 Chromium 브라우저 풀 (v2.2)
+ * MultiWeb Grid 9 — 저메모리 서버 내장 실시간 멀티 Chromium 브라우저 풀 (v2.3)
  *
- * - 단일 Chromium 프로세스(--renderer-process-limit=3) + 9개 독립 BrowserContext(독립 쿠키·세션)
- * - LRU 최대 3개 활성 Page 타겟 유지: 유휴 창 페이지를 자동 회수하되 마지막 렌더링 JPEG·감지 메타·세션을 보존
+ * - 단일 Chromium 프로세스 + 9개 독립 BrowserContext(독립 쿠키·세션)
+ *   · 렌더러 프로세스 한도: MULTIGRID9_RENDERER_LIMIT (기본 3, 범위 1~9)
+ * - LRU 활성 Page 타겟 유지: MULTIGRID9_MAX_ACTIVE_PAGES (기본 3, 범위 1~9). 9 지정 시 9개 슬롯 동시 활성
+ *   · 유휴 창 페이지를 자동 회수하되 마지막 렌더링 JPEG·감지 메타·세션을 보존
  * - AI별 입력창·전송 버튼·Deep Shadow DOM·CAPTCHA 정밀 감지(aiInputDetector) 통합
  * - freefall/opensky 안전 패턴 반영: Dry-Run(미리 입력만), Click-to-Calibrate(입력창 수동 지정), 긴급 중지(Emergency Stop)
  * - Chrome 136 표준 User-Agent + Sec-CH-UA Client Hints 정합성 유지
@@ -95,8 +97,26 @@ const DEFAULT_WIDTH = 720;
 const DEFAULT_HEIGHT = 580;
 const MAX_WIDTH = 1240;
 const MAX_HEIGHT = 780;
-const MAX_CONCURRENT_PAGES = 3;
+const DEFAULT_MAX_ACTIVE_PAGES = 3;
+const DEFAULT_RENDERER_PROCESS_LIMIT = 3;
+const MIN_ACTIVE_PAGES = 1;
+const MAX_ACTIVE_PAGES = 9;
+const MIN_RENDERER_PROCESS_LIMIT = 1;
+const MAX_RENDERER_PROCESS_LIMIT = 9;
 const BOOT_CONCURRENCY = 2;
+
+/**
+ * 정수 환경변수를 [min, max] 범위로 안전하게 읽는다. 값이 없거나 잘못되면 기본값을 사용한다.
+ */
+function readIntEnv(name: string, fallback: number, min: number, max: number): number {
+  const raw = process.env[name];
+  if (raw === undefined) return fallback;
+  const trimmed = raw.trim();
+  if (!trimmed) return fallback;
+  const parsed = Number.parseInt(trimmed, 10);
+  if (!Number.isFinite(parsed)) return fallback;
+  return Math.max(min, Math.min(max, parsed));
+}
 const USER_AGENT =
   'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/136.0.0.0 Safari/537.36';
 const USER_AGENT_METADATA = {
@@ -319,7 +339,13 @@ export class LiveBrowserPool extends EventEmitter {
     return Boolean(this.executablePath);
   }
 
-  public getStatus(): { available: boolean; activeSlots: number[]; engine: string | null } {
+  public getStatus(): {
+    available: boolean;
+    activeSlots: number[];
+    engine: string | null;
+    maxActivePages: number;
+    rendererProcessLimit: number;
+  } {
     const activeSlots = [...this.slots.values()]
       .filter((s) => s.targetId !== null)
       .map((s) => s.slotId)
@@ -328,7 +354,27 @@ export class LiveBrowserPool extends EventEmitter {
       available: this.isAvailable(),
       activeSlots,
       engine: this.executablePath ? path.basename(this.executablePath) : null,
+      maxActivePages: this.getMaxActivePages(),
+      rendererProcessLimit: this.getRendererProcessLimit(),
     };
+  }
+
+  private getMaxActivePages(): number {
+    return readIntEnv(
+      'MULTIGRID9_MAX_ACTIVE_PAGES',
+      DEFAULT_MAX_ACTIVE_PAGES,
+      MIN_ACTIVE_PAGES,
+      MAX_ACTIVE_PAGES
+    );
+  }
+
+  private getRendererProcessLimit(): number {
+    return readIntEnv(
+      'MULTIGRID9_RENDERER_LIMIT',
+      DEFAULT_RENDERER_PROCESS_LIMIT,
+      MIN_RENDERER_PROCESS_LIMIT,
+      MAX_RENDERER_PROCESS_LIMIT
+    );
   }
 
   public getPaneMeta(slotId: number): LivePaneMetadata | null {
@@ -488,7 +534,7 @@ export class LiveBrowserPool extends EventEmitter {
       '--disable-sync',
       '--disable-default-apps',
       '--disable-blink-features=AutomationControlled',
-      '--renderer-process-limit=3',
+      `--renderer-process-limit=${this.getRendererProcessLimit()}`,
       '--js-flags=--max-old-space-size=192',
       '--lang=ko-KR',
       `--remote-debugging-port=${port}`,
@@ -908,14 +954,15 @@ export class LiveBrowserPool extends EventEmitter {
   }
 
   private async evictLruIfNeeded(excludeSlotId: number): Promise<void> {
+    const maxActive = this.getMaxActivePages();
     const active = [...this.slots.values()].filter((s) => s.targetId !== null);
-    if (active.length < MAX_CONCURRENT_PAGES) return;
+    if (active.length < maxActive) return;
 
     const candidates = active
       .filter((s) => s.slotId !== excludeSlotId && !this.slotActivationPromises.has(s.slotId))
       .sort((a, b) => a.lastUsedAt - b.lastUsedAt);
 
-    const needed = active.length - MAX_CONCURRENT_PAGES + 1;
+    const needed = active.length - maxActive + 1;
     for (const victim of candidates.slice(0, needed)) {
       if (victim.capturePromise) {
         await victim.capturePromise.catch(() => null);

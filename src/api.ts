@@ -143,12 +143,22 @@ export const gridApi = {
     }),
   getBundle: () => requestJson<Record<string, unknown>>('/api/export/bundle'),
   getLiveBrowserStatus: () =>
-    requestJson<{ available: boolean; activeSlots: number[]; engine: string | null }>(
-      '/api/browser-frames/status'
-    ),
+    requestJson<{
+      available: boolean;
+      activeSlots: number[];
+      engine: string | null;
+      maxActivePages: number;
+      rendererProcessLimit: number;
+    }>('/api/browser-frames/status'),
   bootLiveBrowsers: (items: Array<{ slotId: number; url: string }>, force = false) =>
     requestJson<{
-      status: { available: boolean; activeSlots: number[]; engine: string | null };
+      status: {
+        available: boolean;
+        activeSlots: number[];
+        engine: string | null;
+        maxActivePages: number;
+        rendererProcessLimit: number;
+      };
       queued: number;
     }>('/api/browser-frames/boot-all', {
       method: 'POST',

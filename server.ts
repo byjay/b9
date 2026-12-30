@@ -870,10 +870,17 @@ async function createApp() {
     return undefined;
   });
 
-  app.get('/api/browser-frames/:slotId/screenshot', (req, res) => {
+  app.get('/api/browser-frames/:slotId/screenshot', async (req, res) => {
     const slotId = parseSlotIdParam(req.params.slotId);
     if (slotId === null) {
       return res.status(400).json({ error: '유효하지 않은 슬롯 번호입니다.' });
+    }
+    // ?refresh=1: 캐시된 마지막 프레임 대신 활성 페이지를 즉시 새로 캡처해 반환한다.
+    if (req.query.refresh === '1' || req.query.refresh === 'true') {
+      const meta = liveBrowserPool.getPaneMeta(slotId);
+      if (meta?.activePage) {
+        await liveBrowserPool.captureOnce(slotId).catch(() => null);
+      }
     }
     const latest = liveBrowserPool.getLatestJpeg(slotId);
     if (!latest) {
